@@ -63,12 +63,13 @@ stack, and `.github/workflows/alchemy.yml` runs it:
 
 The stack runs `pnpm run deploy` only when the functions, the build inputs, `package.json`, or the
 lockfile changed, with a deploy key that it creates for that push and deletes after it. The state
-of every stage is in the `alchemyState` component of the `alchemy-state` project of the Convex team
-`nicu` (store version 4), under the stack name `nicu-chiciuc/chessmerge`, so Samebase shows the
-deployments.
+of every stage is in the Cloudflare account's state store (`alchemy-state-store`), under the stack
+name `nicu-chiciuc/chessmerge`.
 
-Every run needs one repository secret, `CONVEX_ACCESS_TOKEN`, a team access token. Without it, the
-workflow deploys nothing and prints a notice. Set it up once:
+Every run needs the repository secrets `CONVEX_ACCESS_TOKEN`, a team access token, and
+`CLOUDFLARE_API_TOKEN`, an account token for the state store, and the repository variable
+`CLOUDFLARE_ACCOUNT_ID`. Without them, the workflow deploys nothing and prints a notice. Set up the
+Convex token once:
 
 1. In the Convex dashboard, open the team `nicu`, then **Settings**, **Access Tokens**, and create
    a token named `nicu-chiciuc/chessmerge alchemy.yml`. Copy it and run

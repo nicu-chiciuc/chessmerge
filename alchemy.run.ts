@@ -7,13 +7,16 @@
 // default environment variables of the project.
 //
 // The stack is named after the repository, `owner/name`, and its Convex
-// project after `name`. The state of every stage is in the `alchemy-state`
-// project of the team, which Convex.state() creates on the first run. Every
-// run needs the team token CONVEX_ACCESS_TOKEN, or a Convex CLI login
-// (`npx convex login`) on a laptop; it mints the deploy keys itself.
+// project after `name`. The state of every stage is in the Cloudflare
+// account's state store (`alchemy-state-store`), read with
+// CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, or a Cloudflare login on a
+// laptop. Every run also needs the team token CONVEX_ACCESS_TOKEN, or a Convex
+// CLI login (`npx convex login`) on a laptop; it mints the deploy keys itself.
 import { execFileSync } from "node:child_process";
+import * as Cloudflare from "@alchemy.run/cloudflare";
 import * as GitHub from "@alchemy.run/github";
 import * as Convex from "@samebase/alchemy-convex";
+import { withRunRecord } from "@samebase/alchemy-kit/run-record";
 import * as Alchemy from "alchemy";
 import * as Output from "alchemy/Output";
 import * as RemovalPolicy from "alchemy/RemovalPolicy";
@@ -38,7 +41,7 @@ export default Alchemy.Stack(
   repository,
   {
     providers: Layer.mergeAll(GitHub.providers(), Convex.providers()),
-    state: Convex.withRunRecord(Convex.state()),
+    state: withRunRecord(Cloudflare.state()),
   },
   Effect.gen(function* () {
     const { stage } = yield* Alchemy.Stack;
