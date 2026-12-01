@@ -123,8 +123,8 @@ importers:
         specifier: 0.44.0
         version: 0.44.0(@effect/platform-node@4.1.4(effect@4.1.4)(redis@6.3.0))(alchemy@2.0.0-beta.87(@effect/platform-node@4.1.4(effect@4.1.4)(redis@6.3.0))(@types/react@19.1.6)(effect@4.1.4)(vite@7.3.7(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.22.2))(convex@1.48.0(react@19.3.0))(effect@4.1.4)
       '@samebase/alchemy-kit':
-        specifier: 0.9.0
-        version: 0.9.0(alchemy@2.0.0-beta.87(@effect/platform-node@4.1.4(effect@4.1.4)(redis@6.3.0))(@types/react@19.1.6)(effect@4.1.4)(vite@7.3.7(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.22.2))(effect@4.1.4)
+        specifier: 0.9.1
+        version: 0.9.1(alchemy@2.0.0-beta.87(@effect/platform-node@4.1.4(effect@4.1.4)(redis@6.3.0))(@types/react@19.1.6)(effect@4.1.4)(vite@7.3.7(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.22.2))(effect@4.1.4)
       '@tailwindcss/vite':
         specifier: ^4.3.3
         version: 4.3.3(vite@7.3.7(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))
@@ -1610,8 +1610,8 @@ packages:
       alchemy: 2.0.0-beta.87
       effect: ^4.1.4
 
-  '@samebase/alchemy-kit@0.9.0':
-    resolution: {integrity: sha512-u0t/GNgObqcJVgD8q6nY11rrrrrMFzCwl5lZkOPi2wCN+SjVoT31pQqBwLp6+VPbPP9lW65d0TwCdz2g6fvsCw==}
+  '@samebase/alchemy-kit@0.9.1':
+    resolution: {integrity: sha512-Jdic7tw3/fbsb9DqFv6SyQcNhKxIMmROCGajBDyKKZJ7cf7p4gh1sm1GlSrtfPQA8YXeGwZTKazTqH2Wm+QLaw==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -4816,7 +4816,7 @@ snapshots:
       alchemy: 2.0.0-beta.87(@effect/platform-node@4.1.4(effect@4.1.4)(redis@6.3.0))(@types/react@19.1.6)(effect@4.1.4)(vite@7.3.7(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.22.2)
       effect: 4.1.4
 
-  '@samebase/alchemy-kit@0.9.0(alchemy@2.0.0-beta.87(@effect/platform-node@4.1.4(effect@4.1.4)(redis@6.3.0))(@types/react@19.1.6)(effect@4.1.4)(vite@7.3.7(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.22.2))(effect@4.1.4)':
+  '@samebase/alchemy-kit@0.9.1(alchemy@2.0.0-beta.87(@effect/platform-node@4.1.4(effect@4.1.4)(redis@6.3.0))(@types/react@19.1.6)(effect@4.1.4)(vite@7.3.7(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.22.2))(effect@4.1.4)':
     dependencies:
       alchemy: 2.0.0-beta.87(@effect/platform-node@4.1.4(effect@4.1.4)(redis@6.3.0))(@types/react@19.1.6)(effect@4.1.4)(vite@7.3.7(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.22.2)
       effect: 4.1.4
