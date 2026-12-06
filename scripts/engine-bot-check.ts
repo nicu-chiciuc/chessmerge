@@ -4,17 +4,24 @@
  *
  *   node scripts/engine-bot-check.ts [--seed <n>] [--positions <n>] [--depths 2,3]
  *   node scripts/engine-bot-check.ts --timed <ms>
+ *   node scripts/engine-bot-check.ts --pairs <n> [--seed <n>] [--depths 2]
  *
  * The first form searches positions of random games, and a few sandbox
  * positions, to each depth with the default numbers and with numbers that
  * have fractions. The second form gives the bot `<ms>` on the opening and on
- * positions of one bot game, to show how deep it gets.
+ * positions of one bot game, to show how deep it gets. The third form plays
+ * game pairs as `scripts/tune-bot.ts` plays them and prints the points.
  */
 import { fileURLToPath } from "node:url";
 
-import { chooseMove, defaultBotWeights } from "../lib/bot.ts";
+import { chooseMove, defaultBotWeights, legalMoves } from "../lib/bot.ts";
 import type { BotWeights } from "../lib/bot.ts";
-import { FEMN, applyMove, createInitialGameState } from "../lib/chessmerge.ts";
+import {
+  FEMN,
+  applyMove,
+  createInitialGameState,
+  isInCheck,
+} from "../lib/chessmerge.ts";
 import type { GameState } from "../lib/chessmerge.ts";
 import { moveText, random, randomPositions } from "./engine-fixtures.ts";
 
@@ -119,15 +126,74 @@ function fixedDepth(seed: number, positions: number, depths: number[]) {
   }
 }
 
+/** The random numbers, openings and games of `scripts/tune-bot.ts`. */
+function tunerRandom(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 2 ** 32;
+  };
+}
+
+function playGame(
+  opening: GameState,
+  white: BotWeights,
+  black: BotWeights,
+  depth: number,
+): number {
+  let gameState = opening;
+  for (let ply = 0; ply < 200; ply++) {
+    const weights = gameState.options.turn === "w" ? white : black;
+    const result = chooseMove(gameState, { weights, maxDepth: depth });
+    if (!result) {
+      if (!isInCheck(gameState, gameState.options.turn)) return 0.5;
+      return gameState.options.turn === "w" ? 0 : 1;
+    }
+    gameState = applyMove(gameState, result.move);
+  }
+  return 0.5;
+}
+
+function pairs(firstSeed: number, count: number, depth: number) {
+  for (let seed = firstSeed; seed < firstSeed + count; seed++) {
+    const next = tunerRandom(seed);
+    let opening = createInitialGameState();
+    for (let ply = 0; ply < 4; ply++) {
+      const moves = legalMoves(opening);
+      opening = applyMove(opening, moves[Math.floor(next() * moves.length)]);
+    }
+    const start = performance.now();
+    const points =
+      playGame(opening, fractionWeights, defaultBotWeights, depth) +
+      (1 - playGame(opening, defaultBotWeights, fractionWeights, depth));
+    process.stdout.write(
+      `${JSON.stringify({
+        pairSeed: seed,
+        depth,
+        a: weightValues(fractionWeights),
+        b: weightValues(defaultBotWeights),
+        opening: FEMN.toFEMNGame(opening),
+        points,
+        ms: performance.now() - start,
+      })}\n`,
+    );
+  }
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const timeMs = option("--timed");
+  const pairCount = option("--pairs");
+  const depths = (option("--depths") ?? "2,3").split(",").map(Number);
   if (timeMs) {
     timed(Number(timeMs));
+  } else if (pairCount) {
+    // Each generator gets its own thousand seeds.
+    pairs(Number(option("--seed") ?? 1) * 1000, Number(pairCount), depths[0]);
   } else {
     fixedDepth(
       Number(option("--seed") ?? 1),
       Number(option("--positions") ?? 100),
-      (option("--depths") ?? "2,3").split(",").map(Number),
+      depths,
     );
   }
 }

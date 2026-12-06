@@ -4,3 +4,4 @@
 pub mod board;
 pub mod bot;
 pub mod movegen;
+pub mod selfplay;

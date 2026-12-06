@@ -3,6 +3,7 @@
 //!   engine-check rules [--positions <n>] [--generators <n>] [--seed <n>]
 //!   engine-check bot [--positions <n>] [--generators <n>] [--seed <n>] [--depths 2,3]
 //!   engine-check bot --timed <ms>
+//!   engine-check bot --pairs <n> [--generators <n>] [--seed <n>] [--depths 2]
 //!   engine-check rules|bot --stdin
 //!
 //! `rules` starts `node scripts/engine-fixtures.ts` (one process per
@@ -15,7 +16,8 @@
 //! `bot` starts `node scripts/engine-bot-check.ts`, repeats each of its
 //! searches with the Rust bot, and compares the move, the score and the depth
 //! reached. With `--timed` it gives both bots the same time and prints how
-//! deep each one gets.
+//! deep each one gets. With `--pairs` it replays whole game pairs, as the
+//! tuner plays them, and compares the points.
 //!
 //! Both read the generators through pipes, so nothing is written to disk, and
 //! exit with 1 when anything differs.
@@ -30,6 +32,7 @@ use std::time::Instant;
 use chessmerge_engine::board::{CASTLE, MERGE, State, color, second};
 use chessmerge_engine::bot::{Limits, Weights, choose_move, clock_ms};
 use chessmerge_engine::movegen::{capture_moves, in_check, is_safe, legal_moves, pseudo_moves};
+use chessmerge_engine::selfplay::{play_pair, random_opening};
 use serde_json::Value;
 
 const SCRIPTS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../scripts");
@@ -281,6 +284,10 @@ struct DepthTotals {
 #[derive(Default)]
 struct BotTotals {
     by_depth: BTreeMap<u64, DepthTotals>,
+    pairs: u64,
+    pairs_same: u64,
+    pair_typescript_ms: f64,
+    pair_rust_ms: f64,
     mismatches: u64,
 }
 
@@ -296,8 +303,37 @@ fn weights_of(line: &Value) -> Result<Weights, String> {
     Ok(Weights::from_array(array))
 }
 
+/// Replays one game pair of the TypeScript bot. Returns what differs.
+fn compare_pair(line: &Value, seed: u64, totals: &Mutex<BotTotals>) -> Result<(), String> {
+    let weights = |name: &str| weights_of(&serde_json::json!({ "weights": line[name] }));
+    let depth = line["depth"].as_u64().ok_or("depth is missing")? as u32;
+    let expected_points = line["points"].as_f64().ok_or("points are missing")?;
+    let opening = random_opening(seed as u32).to_femn();
+    if opening != text(&line["opening"])? {
+        return Err(format!("pair {seed}: Rust opens with {opening}"));
+    }
+
+    let start = Instant::now();
+    let points = play_pair(&weights("a")?, &weights("b")?, seed as u32, depth);
+    let mut totals = totals.lock().unwrap();
+    totals.pairs += 1;
+    totals.pair_rust_ms += start.elapsed().as_secs_f64() * 1000.0;
+    totals.pair_typescript_ms += line["ms"].as_f64().unwrap_or(0.0);
+    if points == expected_points {
+        totals.pairs_same += 1;
+        Ok(())
+    } else {
+        Err(format!(
+            "pair {seed}: Rust {points} points, TypeScript {expected_points}"
+        ))
+    }
+}
+
 /// Repeats one TypeScript search. Returns what differs, if anything.
 fn compare_search(line: &Value, totals: &Mutex<BotTotals>) -> Result<(), String> {
+    if let Some(seed) = line["pairSeed"].as_u64() {
+        return compare_pair(line, seed, totals);
+    }
     let femn = text(&line["femn"])?;
     let state = State::from_femn(&femn)?;
     let weights = weights_of(line)?;
@@ -353,7 +389,7 @@ fn compare_search(line: &Value, totals: &Mutex<BotTotals>) -> Result<(), String>
 fn bot(args: &[String]) -> ExitCode {
     let totals = Mutex::new(BotTotals::default());
     let mut script_args = Vec::new();
-    for name in ["--positions", "--depths", "--timed"] {
+    for name in ["--positions", "--depths", "--timed", "--pairs"] {
         if let Some(value) = option(args, name) {
             script_args.extend([name.to_owned(), value]);
         }
@@ -382,6 +418,15 @@ fn bot(args: &[String]) -> ExitCode {
             nodes / depth_totals.typescript_ms * 1000.0,
             depth_totals.rust_ms,
             nodes / depth_totals.rust_ms * 1000.0,
+        );
+    }
+    if totals.pairs > 0 {
+        println!(
+            "{} game pairs, {} with the same points; TypeScript {:.1} s, Rust {:.2} s",
+            totals.pairs,
+            totals.pairs_same,
+            totals.pair_typescript_ms / 1000.0,
+            totals.pair_rust_ms / 1000.0
         );
     }
     println!("{} mismatches", totals.mismatches);
