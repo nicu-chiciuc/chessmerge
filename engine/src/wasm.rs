@@ -74,7 +74,7 @@ pub extern "C" fn result_score() -> f64 {
 }
 
 /// `time_ms` of 0 or less means no time limit; then `max_depth` must limit
-/// the search. `max_depth` of 0 means 64, as in `chooseMove`.
+/// the search. `max_depth` of 0 means 64.
 #[unsafe(no_mangle)]
 pub extern "C" fn choose_move(femn_length: u32, time_ms: f64, max_depth: u32) -> i32 {
     // SAFETY: see `Shared`.
