@@ -192,6 +192,41 @@ test.describe("Sandbox", () => {
     expect(browserErrors).toEqual([]);
   });
 
+  test("lets the computer answer, and undo returns to your turn", async ({
+    page,
+  }) => {
+    const browserErrors: string[] = [];
+    page.on("console", (message) => {
+      if (message.type() === "error") {
+        browserErrors.push(message.text());
+      }
+    });
+    page.on("pageerror", (error) => browserErrors.push(error.message));
+
+    await page.goto("/practice");
+    await expect(page.getByRole("heading", { name: "Sandbox" })).toBeVisible({
+      timeout: 15_000,
+    });
+    // Repeat the click until the page is ready to handle it.
+    await expect(async () => {
+      await page.getByRole("button", { name: "Black", exact: true }).click();
+      expect(new URL(page.url()).searchParams.get("computer")).toBe("b");
+    }).toPass();
+
+    await square(page, "e2").click();
+    await expect(square(page, "e3")).toHaveAttribute("data-legal-move", "true");
+    await square(page, "e3").click();
+    await expect(page.getByText("White to move")).toBeVisible({
+      timeout: 15_000,
+    });
+    expect(gameStateParam(page)).not.toBe(serializedAfterWhiteMove);
+
+    await page.getByRole("button", { name: "Undo" }).click();
+    await expect(page.getByText("White to move")).toBeVisible();
+    await expect.poll(() => gameStateParam(page)).toBeNull();
+    expect(browserErrors).toEqual([]);
+  });
+
   test("copies a link that opens the current position", async ({
     context,
     page,
