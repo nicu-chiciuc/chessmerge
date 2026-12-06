@@ -136,8 +136,7 @@ export function evaluate(gameState: GameState, weights: BotWeights): number {
   for (const rook of rookColumns) {
     if (pawnsOnColumn[rook.color][rook.col] === 0) {
       score +=
-        (rook.color === gameState.options.turn ? 1 : -1) *
-        weights.rookOpenFile;
+        (rook.color === gameState.options.turn ? 1 : -1) * weights.rookOpenFile;
     }
   }
 
@@ -278,7 +277,8 @@ function search(
 
   let best = -Infinity;
   for (const { move } of ordered) {
-    const next = ply === 0 ? applyMove(gameState, move) : playIfSafe(gameState, move);
+    const next =
+      ply === 0 ? applyMove(gameState, move) : playIfSafe(gameState, move);
     if (!next) continue;
     const score = -search(next, depth - 1, -beta, -alpha, ply + 1, context);
     if (score > best) {

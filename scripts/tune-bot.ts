@@ -205,9 +205,7 @@ async function tune(
   await Promise.all(
     workers.map(async (worker) => {
       while (Date.now() < deadline) {
-        const signs = new Map(
-          keys.map((key) => [key, next() < 0.5 ? -1 : 1]),
-        );
+        const signs = new Map(keys.map((key) => [key, next() < 0.5 ? -1 : 1]));
         const sign = (key: TunedKey) => signs.get(key) ?? 0;
         const plus = mapWeights(
           (key) => state.weights[key] + sign(key) * perturbation(key),

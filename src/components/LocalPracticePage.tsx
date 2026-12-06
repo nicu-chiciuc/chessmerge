@@ -1,6 +1,6 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { ChevronDown, Link, RotateCcw, Undo2 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   applyMove,
@@ -8,7 +8,13 @@ import {
   createInitialGameState,
   getAllMovesForCell,
 } from "../../lib/chessmerge";
-import type { GameState, Move, Piece, Position } from "../../lib/chessmerge";
+import type {
+  GameState,
+  Move,
+  Piece,
+  PieceColor,
+  Position,
+} from "../../lib/chessmerge";
 import { ChessBoard } from "./ChessBoard";
 import {
   formatSandboxPosition,
@@ -34,12 +40,21 @@ interface SandboxSession {
 }
 
 const defaultPosition = createInitialGameState();
+const computerChoices: { color: PieceColor | undefined; label: string }[] = [
+  { color: undefined, label: "Off" },
+  { color: "w", label: "White" },
+  { color: "b", label: "Black" },
+];
 const syncedTextEditor = { kind: "synced" } satisfies TextEditorState;
 
 export function LocalPracticePage() {
   const serializedPosition = useSearch({
     from: "/practice",
     select: (search) => search.gameState,
+  });
+  const computer = useSearch({
+    from: "/practice",
+    select: (search) => search.computer,
   });
   const parsedPosition = useMemo<SandboxPositionResult>(
     () =>
@@ -59,6 +74,7 @@ export function LocalPracticePage() {
 
   return (
     <SandboxSessionView
+      computer={computer}
       initialSetup={setup}
       invalidLinkMessage={invalidLinkMessage}
     />
@@ -66,9 +82,12 @@ export function LocalPracticePage() {
 }
 
 function SandboxSessionView({
+  computer,
   initialSetup,
   invalidLinkMessage,
 }: {
+  /** The color the computer plays, or undefined when people play both sides. */
+  computer: PieceColor | undefined;
   initialSetup: GameState;
   invalidLinkMessage: string | null;
 }) {
@@ -161,6 +180,39 @@ function SandboxSessionView({
     clearInteraction();
   }
 
+  const computerToMove = session.position.options.turn === computer;
+
+  // The search runs in a worker so the page stays responsive while the
+  // computer thinks. A new position or color ends the old search.
+  useEffect(() => {
+    if (!computerToMove) {
+      return;
+    }
+
+    const worker = new Worker(new URL("./botWorker.ts", import.meta.url), {
+      type: "module",
+    });
+    worker.onmessage = (event: MessageEvent<Move | null>) => {
+      if (event.data) {
+        commitMove(event.data);
+      }
+    };
+    worker.postMessage(session.position);
+    return () => worker.terminate();
+    // commitMove only reads `session`, so this render's copy is current for as
+    // long as this effect runs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [computerToMove, session]);
+
+  function chooseComputer(color: PieceColor | undefined) {
+    clearInteraction();
+    void navigate({
+      replace: true,
+      resetScroll: false,
+      search: (previous) => ({ ...previous, computer: color }),
+    });
+  }
+
   function handleSquareClick(row: number, col: number) {
     setNeedsPromotion(null);
 
@@ -199,7 +251,14 @@ function SandboxSessionView({
   }
 
   function undo() {
-    const previousPosition = session.history[session.history.length - 1];
+    // Against the computer, undo goes back to the previous position where it
+    // is your turn, so the computer does not answer again at once.
+    let history = session.history;
+    let previousPosition = history[history.length - 1];
+    if (previousPosition?.options.turn === computer && history.length > 1) {
+      history = history.slice(0, -1);
+      previousPosition = history[history.length - 1];
+    }
 
     if (!previousPosition) {
       return;
@@ -208,7 +267,7 @@ function SandboxSessionView({
     showSession({
       ...session,
       position: previousPosition,
-      history: session.history.slice(0, -1),
+      history: history.slice(0, -1),
     });
     setBoardEditor(syncedTextEditor);
     setPositionEditor(syncedTextEditor);
@@ -339,7 +398,8 @@ function SandboxSessionView({
             validMoves={validMoves.map((move) => move.to)}
             onSquareClick={handleSquareClick}
             onPieceSelectionChange={setSelectedPieceMode}
-            isMyTurn
+            flipped={computer === "w"}
+            isMyTurn={!computerToMove}
             needsPromotion={needsPromotion?.to ?? null}
             setSelectedPromotion={selectPromotion}
           />
@@ -354,6 +414,27 @@ function SandboxSessionView({
               {invalidLinkMessage}
             </p>
           )}
+
+          <div
+            aria-labelledby="sandbox-computer"
+            className="mb-4 grid grid-cols-3 gap-2"
+            role="group"
+          >
+            <p id="sandbox-computer" className="col-span-3 text-sm font-medium">
+              Computer plays
+            </p>
+            {computerChoices.map(({ color, label }) => (
+              <Button
+                key={label}
+                type="button"
+                aria-pressed={computer === color}
+                variant={computer === color ? "default" : "outline"}
+                onClick={() => chooseComputer(color)}
+              >
+                {label}
+              </Button>
+            ))}
+          </div>
 
           <div className="grid grid-cols-2 gap-2">
             <Button
