@@ -1,4 +1,9 @@
-import { applyMove, getAllMovesForCell, isInCheck } from "./chessmerge.ts";
+import {
+  applyMove,
+  getAllMovesForCell,
+  hasKing,
+  isInCheck,
+} from "./chessmerge.ts";
 import type { GameState, Move, PieceType } from "./chessmerge.ts";
 
 /**
@@ -255,6 +260,10 @@ function search(
   if (performance.now() > context.deadline) {
     throw new SearchTimeout();
   }
+  // Sandbox positions can leave a king where the other side can take it.
+  if (!hasKing(gameState, gameState.options.turn)) {
+    return -mateScore + ply;
+  }
   if (depth === 0) {
     return quiescence(gameState, alpha, beta, maxQuiescenceDepth, context);
   }
@@ -310,6 +319,8 @@ export function chooseMove(
     maxDepth = 64,
   }: { weights?: BotWeights; timeMs?: number; maxDepth?: number } = {},
 ): BotResult {
+  // The rules need both kings to test for check; sandbox positions may lack one.
+  if (!hasKing(gameState, "w") || !hasKing(gameState, "b")) return null;
   const rootMoves = legalMoves(gameState);
   if (rootMoves.length === 0) return null;
 
