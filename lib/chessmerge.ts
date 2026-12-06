@@ -1018,9 +1018,9 @@ export function equalPositions(pos1: Position, pos2: Position): boolean {
  * king is absent. Positions that contain the king still use king-safety
  * filtering.
  *
- * `skipKingSafety` returns the moves before king-safety filtering. The bot
- * uses it inside its search and checks king safety only for the moves it
- * plays out.
+ * `skipKingSafety` returns the moves before king-safety filtering. The bot in
+ * `engine/` searches with that list in its deeper turns, and
+ * `scripts/engine-fixtures.ts` uses this option to check it.
  */
 export function getAllMovesForCell(
   pos: Position,
