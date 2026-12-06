@@ -1,0 +1,24 @@
+[package]
+name = "chessmerge-engine"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+# Only the command-line tools use it, to read fixture lines and tuning state.
+serde_json = { version = "1", features = ["float_roundtrip"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+
+# The WebAssembly build: `cargo build --profile wasm --target wasm32-unknown-unknown --lib`.
+[profile.wasm]
+inherits = "release"
+opt-level = "s"
+strip = true

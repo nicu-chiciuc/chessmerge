@@ -1017,14 +1017,20 @@ export function equalPositions(pos1: Position, pos2: Position): boolean {
  * Editable positions can opt into pseudo-legal moves when the moving color's
  * king is absent. Positions that contain the king still use king-safety
  * filtering.
+ *
+ * `skipKingSafety` returns the moves before king-safety filtering. The bot in
+ * `engine/` searches with that list in its deeper turns, and
+ * `scripts/engine-fixtures.ts` uses this option to check it.
  */
 export function getAllMovesForCell(
   pos: Position,
   gameState: GameState,
   {
     allowMissingKing = false,
+    skipKingSafety = false,
   }: {
     allowMissingKing?: boolean;
+    skipKingSafety?: boolean;
   } = {},
 ): Move[] {
   const moves: Move[] = [];
@@ -1032,7 +1038,8 @@ export function getAllMovesForCell(
   // Check that color is the same as gameState.options.turn. Also why is it not `| undefined` here?
   const color = cell[0]?.color;
   const filterKingSafety =
-    !allowMissingKing || (color !== undefined && hasKing(gameState, color));
+    !skipKingSafety &&
+    (!allowMissingKing || (color !== undefined && hasKing(gameState, color)));
   const firstCellMoves = cell[0]
     ? getPieceMoves(cell[0], pos, gameState, {
         filterCheckMoves: filterKingSafety,

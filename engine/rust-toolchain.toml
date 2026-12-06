@@ -1,0 +1,4 @@
+# One fixed version, so the committed WebAssembly file rebuilds to the same bytes.
+[toolchain]
+channel = "1.94.1"
+targets = ["wasm32-unknown-unknown"]
