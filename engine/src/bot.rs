@@ -1,5 +1,7 @@
-//! The bot of `lib/bot.ts`: the same scoring, search and move order, so the
-//! same position, weights and depth give the same move and score.
+//! The bot: alpha-beta search with iterative deepening, captures first, and a
+//! quiescence search over captures. The first turn uses the exact legal moves,
+//! so the bot only plays moves the board accepts. Deeper turns use the moves
+//! before the king-safety test and test king safety only for the moves they try.
 
 use crate::board::{
     BISHOP, BLACK, KNIGHT, Move, PAWN, QUEEN, ROOK, State, WHITE, color, first, second,
@@ -7,7 +9,7 @@ use crate::board::{
 use crate::movegen::{capture_moves, in_check, legal_moves, pseudo_moves};
 
 /// The numbers the bot scores a position with, in hundredths of a pawn.
-/// The fields and their meanings are those of `BotWeights`.
+/// A merged cell scores as the sum of its two pieces plus `merge_bonus`.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub struct Weights {
     pub pawn: f64,
@@ -547,4 +549,35 @@ pub fn choose_move(state: &State, weights: &Weights, limits: Limits) -> Option<B
     }
     result.nodes = search.nodes;
     Some(result)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn best_move(femn: &str) -> Option<String> {
+        let state = State::from_femn(femn).unwrap();
+        choose_move(&state, &Weights::DEFAULT, Limits::depth(3)).map(|result| result.mv.text())
+    }
+
+    #[test]
+    fn plays_a_mate_in_one() {
+        assert_eq!(
+            best_move("k7/8/1K6/8/8/8/7Q/8 w - - 0 1").unwrap(),
+            "h2h8 q base"
+        );
+    }
+
+    #[test]
+    fn takes_a_queen_that_nothing_defends() {
+        assert_eq!(
+            best_move("4k3/8/8/3q4/8/8/8/3RK3 w - - 0 1").unwrap(),
+            "d1d5 r base"
+        );
+    }
+
+    #[test]
+    fn has_no_move_when_the_side_to_move_has_none() {
+        assert_eq!(best_move("k7/2Q5/1K6/8/8/8/8/8 b - - 0 1"), None);
+    }
 }

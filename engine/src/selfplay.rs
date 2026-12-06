@@ -1,4 +1,4 @@
-//! Bot against bot games, as `scripts/tune-bot.ts` plays them.
+//! Bot against bot games for the tuner.
 
 use crate::board::{State, WHITE};
 use crate::bot::{Limits, Weights, choose_move};
@@ -7,7 +7,7 @@ use crate::movegen::{in_check, legal_moves};
 pub const OPENING_PLIES: u32 = 4;
 pub const MAX_PLIES: u32 = 200;
 
-/// The random numbers of `random(seed)` in `scripts/tune-bot.ts`.
+/// A small seeded random number generator (a linear congruential generator).
 pub struct Random(u32);
 
 impl Random {

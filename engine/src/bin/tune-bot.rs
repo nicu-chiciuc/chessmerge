@@ -1,5 +1,7 @@
-//! Tunes the bot's scoring numbers by self-play, as `scripts/tune-bot.ts`
-//! does (SPSA), and reads and writes the same state file.
+//! Tunes the bot's scoring numbers by self-play (SPSA, the method Stockfish's
+//! fishtest uses). Each step plays a game pair from a random opening between
+//! the current numbers moved a little up and the same numbers moved a little
+//! down, then moves the numbers toward the side that won.
 //!
 //!   tune-bot tune <state.json> <hours> [--threads <n>] [--depth <n>]
 //!   tune-bot match <state.json> <pairs> [--threads <n>] [--depth <n>]

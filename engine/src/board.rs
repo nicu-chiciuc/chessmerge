@@ -57,7 +57,7 @@ pub struct Move {
 }
 
 impl Move {
-    /// What `moveKey` of `lib/bot.ts` compares: from, to and piece.
+    /// Tells moves apart by from, to and piece; the search remembers its best root move by it.
     #[inline(always)]
     pub fn key(self) -> u32 {
         (self.from as u32) | ((self.to as u32) << 8) | ((self.piece as u32) << 16)
