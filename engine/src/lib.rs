@@ -5,3 +5,5 @@ pub mod board;
 pub mod bot;
 pub mod movegen;
 pub mod selfplay;
+#[cfg(target_arch = "wasm32")]
+pub mod wasm;
