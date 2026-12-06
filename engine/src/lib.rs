@@ -2,4 +2,5 @@
 //! truth: this crate mirrors it, and `engine-check rules` proves the two equal.
 
 pub mod board;
+pub mod bot;
 pub mod movegen;

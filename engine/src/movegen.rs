@@ -187,7 +187,7 @@ fn push(out: &mut Vec<Move>, from: usize, to: usize, piece: u8, kind: u8, promot
     });
 }
 
-fn slide(
+fn slide<const CAPTURES: bool>(
     state: &State,
     from: usize,
     side: u8,
@@ -202,12 +202,14 @@ fn slide(
             current += delta;
             let target = state.cells[current as usize];
             if target == 0 {
-                push(out, from, current as usize, piece, BASE, false);
+                if !CAPTURES {
+                    push(out, from, current as usize, piece, BASE, false);
+                }
                 continue;
             }
             if color(target) != side {
                 push(out, from, current as usize, piece, BASE, false);
-            } else if can_join(target) {
+            } else if !CAPTURES && can_join(target) {
                 push(out, from, current as usize, piece, MERGE, false);
             }
             break;
@@ -219,8 +221,15 @@ fn is_castling_rook(content: u8, side: u8) -> bool {
     content != 0 && color(content) == side && holds(content, ROOK)
 }
 
-/// The moves of one piece, before any king-safety test.
-fn piece_moves(state: &State, piece: u8, side: u8, from: usize, out: &mut Vec<Move>) {
+/// The moves of one piece, before any king-safety test. With `CAPTURES`,
+/// only the moves onto a cell of the other color, in the same order.
+fn piece_moves<const CAPTURES: bool>(
+    state: &State,
+    piece: u8,
+    side: u8,
+    from: usize,
+    out: &mut Vec<Move>,
+) {
     let cells = &state.cells;
     match piece {
         PAWN => {
@@ -237,7 +246,8 @@ fn piece_moves(state: &State, piece: u8, side: u8, from: usize, out: &mut Vec<Mo
             let promotion = next_row == if side == WHITE { 0 } else { 7 };
             let forward = next_row * 8 + col;
             let target = cells[forward];
-            if target == 0 {
+            if CAPTURES {
+            } else if target == 0 {
                 push(out, from, forward, PAWN, BASE, promotion);
             } else if color(target) == side && can_join(target) {
                 push(out, from, forward, PAWN, MERGE, promotion);
@@ -255,15 +265,19 @@ fn piece_moves(state: &State, piece: u8, side: u8, from: usize, out: &mut Vec<Mo
                 }
             }
         }
-        ROOK => slide(state, from, side, ROOK, 0..4, out),
-        BISHOP => slide(state, from, side, BISHOP, 4..8, out),
-        QUEEN => slide(state, from, side, QUEEN, 0..8, out),
+        ROOK => slide::<CAPTURES>(state, from, side, ROOK, 0..4, out),
+        BISHOP => slide::<CAPTURES>(state, from, side, BISHOP, 4..8, out),
+        QUEEN => slide::<CAPTURES>(state, from, side, QUEEN, 0..8, out),
         KNIGHT => {
             for &to in &KNIGHT_TARGETS.squares[from][..KNIGHT_TARGETS.count[from] as usize] {
                 let target = cells[to as usize];
-                if target == 0 || color(target) != side {
+                if target == 0 {
+                    if !CAPTURES {
+                        push(out, from, to as usize, KNIGHT, BASE, false);
+                    }
+                } else if color(target) != side {
                     push(out, from, to as usize, KNIGHT, BASE, false);
-                } else if can_join(target) {
+                } else if !CAPTURES && can_join(target) {
                     push(out, from, to as usize, KNIGHT, MERGE, false);
                 }
             }
@@ -271,13 +285,13 @@ fn piece_moves(state: &State, piece: u8, side: u8, from: usize, out: &mut Vec<Mo
         KING => {
             for &to in &KING_TARGETS.squares[from][..KING_TARGETS.count[from] as usize] {
                 let target = cells[to as usize];
-                if target == 0 || color(target) != side {
+                if (target == 0 && !CAPTURES) || (target != 0 && color(target) != side) {
                     push(out, from, to as usize, KING, BASE, false);
                 }
             }
 
             let home = if side == WHITE { 60 } else { 4 };
-            if from != home {
+            if CAPTURES || from != home {
                 return;
             }
             let enemy = side ^ 1;
@@ -311,17 +325,17 @@ fn piece_moves(state: &State, piece: u8, side: u8, from: usize, out: &mut Vec<Mo
 /// The moves of one cell before any king-safety test: the first piece alone,
 /// the second piece alone, then both together (to squares only the first
 /// reaches, squares only the second reaches, squares both reach).
-fn cell_moves(state: &State, from: usize, out: &mut Vec<Move>) {
+fn cell_moves<const CAPTURES: bool>(state: &State, from: usize, out: &mut Vec<Move>) {
     let content = state.cells[from];
     let side = color(content);
 
     let first_start = out.len();
-    piece_moves(state, first(content), side, from, out);
+    piece_moves::<CAPTURES>(state, first(content), side, from, out);
     if second(content) == 0 {
         return;
     }
     let second_start = out.len();
-    piece_moves(state, second(content), side, from, out);
+    piece_moves::<CAPTURES>(state, second(content), side, from, out);
     let end = out.len();
 
     let reach = |moves: &[Move]| moves.iter().fold(0u64, |mask, mv| mask | (1 << mv.to));
@@ -365,7 +379,19 @@ pub fn pseudo_moves(state: &State, out: &mut Vec<Move>) {
     for from in 0..64 {
         let content = state.cells[from];
         if content != 0 && color(content) == state.turn {
-            cell_moves(state, from, out);
+            cell_moves::<false>(state, from, out);
+        }
+    }
+}
+
+/// The moves of `pseudo_moves` that land on a cell of the other color, in the
+/// same order. The bot's quiescence search looks only at these.
+pub fn capture_moves(state: &State, out: &mut Vec<Move>) {
+    out.clear();
+    for from in 0..64 {
+        let content = state.cells[from];
+        if content != 0 && color(content) == state.turn {
+            cell_moves::<true>(state, from, out);
         }
     }
 }
