@@ -12,7 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as RulesRouteImport } from './routes/rules'
-import { Route as PracticeRouteImport } from './routes/practice'
 import { Route as NewRouteImport } from './routes/new'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AboutRouteImport } from './routes/about'
@@ -33,11 +32,6 @@ const SettingsRoute = SettingsRouteImport.update({
 const RulesRoute = RulesRouteImport.update({
   id: '/rules',
   path: '/rules',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PracticeRoute = PracticeRouteImport.update({
-  id: '/practice',
-  path: '/practice',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NewRoute = NewRouteImport.update({
@@ -76,7 +70,6 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/login': typeof LoginRoute
   '/new': typeof NewRoute
-  '/practice': typeof PracticeRoute
   '/rules': typeof RulesRoute
   '/settings': typeof SettingsRoute
   '/unsubscribe': typeof UnsubscribeRoute
@@ -88,7 +81,6 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/login': typeof LoginRoute
   '/new': typeof NewRoute
-  '/practice': typeof PracticeRoute
   '/rules': typeof RulesRoute
   '/settings': typeof SettingsRoute
   '/unsubscribe': typeof UnsubscribeRoute
@@ -101,7 +93,6 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/login': typeof LoginRoute
   '/new': typeof NewRoute
-  '/practice': typeof PracticeRoute
   '/rules': typeof RulesRoute
   '/settings': typeof SettingsRoute
   '/unsubscribe': typeof UnsubscribeRoute
@@ -115,7 +106,6 @@ export interface FileRouteTypes {
     | '/about'
     | '/login'
     | '/new'
-    | '/practice'
     | '/rules'
     | '/settings'
     | '/unsubscribe'
@@ -127,7 +117,6 @@ export interface FileRouteTypes {
     | '/about'
     | '/login'
     | '/new'
-    | '/practice'
     | '/rules'
     | '/settings'
     | '/unsubscribe'
@@ -139,7 +128,6 @@ export interface FileRouteTypes {
     | '/about'
     | '/login'
     | '/new'
-    | '/practice'
     | '/rules'
     | '/settings'
     | '/unsubscribe'
@@ -152,7 +140,6 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   LoginRoute: typeof LoginRoute
   NewRoute: typeof NewRoute
-  PracticeRoute: typeof PracticeRoute
   RulesRoute: typeof RulesRoute
   SettingsRoute: typeof SettingsRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
@@ -181,13 +168,6 @@ declare module '@tanstack/react-router' {
       path: '/rules'
       fullPath: '/rules'
       preLoaderRoute: typeof RulesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/practice': {
-      id: '/practice'
-      path: '/practice'
-      fullPath: '/practice'
-      preLoaderRoute: typeof PracticeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/new': {
@@ -240,7 +220,6 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   LoginRoute: LoginRoute,
   NewRoute: NewRoute,
-  PracticeRoute: PracticeRoute,
   RulesRoute: RulesRoute,
   SettingsRoute: SettingsRoute,
   UnsubscribeRoute: UnsubscribeRoute,

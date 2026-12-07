@@ -13,7 +13,9 @@ const promotionSetup = "k7/4P3/8/8/8/8/8/4K3 w - - 0 1";
 const mergedPieceSetup = "4k3/8/8/3R:N4/8/8/8/4K3 w - - 0 1";
 
 test.describe("Sandbox", () => {
-  test("opens from the lobby and returns to it", async ({ page }) => {
+  test("opens on the home page with the computer as Black", async ({
+    page,
+  }) => {
     const browserErrors: string[] = [];
     page.on("console", (message) => {
       if (message.type() === "error") {
@@ -22,17 +24,15 @@ test.describe("Sandbox", () => {
     });
     page.on("pageerror", (error) => browserErrors.push(error.message));
 
-    await page.goto("/");
-    await page.getByRole("button", { name: "Sandbox" }).click();
-    await expect(page.getByRole("heading", { name: "Sandbox" })).toBeVisible({
-      timeout: 15_000,
-    });
-    await expect(page.locator("button[data-square]")).toHaveCount(64);
-
-    await page.getByRole("button", { name: "← Lobby" }).click();
+    await page.goto("/rules");
+    await page.getByRole("link", { name: "ChessMerge", exact: true }).click();
     await expect(
       page.getByRole("heading", { name: "Play ChessMerge" }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator("button[data-square]")).toHaveCount(64);
+    await expect(
+      page.getByRole("button", { name: "Black", exact: true }),
+    ).toHaveAttribute("aria-pressed", "true");
     expect(browserErrors).toEqual([]);
   });
 
@@ -45,8 +45,10 @@ test.describe("Sandbox", () => {
     });
     page.on("pageerror", (error) => browserErrors.push(error.message));
 
-    await page.goto("/practice");
-    await expect(page.getByRole("heading", { name: "Sandbox" })).toBeVisible({
+    await page.goto("/?computer=off");
+    await expect(
+      page.getByRole("heading", { name: "Play ChessMerge" }),
+    ).toBeVisible({
       timeout: 15_000,
     });
     await page.getByText("Advanced", { exact: true }).click();
@@ -75,8 +77,10 @@ test.describe("Sandbox", () => {
       ". . . . K . . .",
     ].join("\n");
 
-    await page.goto("/practice");
-    await expect(page.getByRole("heading", { name: "Sandbox" })).toBeVisible({
+    await page.goto("/?computer=off");
+    await expect(
+      page.getByRole("heading", { name: "Play ChessMerge" }),
+    ).toBeVisible({
       timeout: 15_000,
     });
     await page.getByText("Advanced", { exact: true }).click();
@@ -143,9 +147,11 @@ test.describe("Sandbox", () => {
     });
     page.on("pageerror", (error) => browserErrors.push(error.message));
 
-    await page.goto("/practice");
+    await page.goto("/?computer=off");
 
-    await expect(page.getByRole("heading", { name: "Sandbox" })).toBeVisible({
+    await expect(
+      page.getByRole("heading", { name: "Play ChessMerge" }),
+    ).toBeVisible({
       timeout: 15_000,
     });
     await expect(page.locator("button[data-square]")).toHaveCount(64);
@@ -212,8 +218,10 @@ test.describe("Sandbox", () => {
     });
     page.on("pageerror", (error) => browserErrors.push(error.message));
 
-    await page.goto("/practice");
-    await expect(page.getByRole("heading", { name: "Sandbox" })).toBeVisible({
+    await page.goto("/?computer=off");
+    await expect(
+      page.getByRole("heading", { name: "Play ChessMerge" }),
+    ).toBeVisible({
       timeout: 15_000,
     });
     // Repeat the click until the page is ready to handle it.
@@ -245,8 +253,10 @@ test.describe("Sandbox", () => {
     context,
     page,
   }) => {
-    await page.goto("/practice");
-    await expect(page.getByRole("heading", { name: "Sandbox" })).toBeVisible({
+    await page.goto("/?computer=off");
+    await expect(
+      page.getByRole("heading", { name: "Play ChessMerge" }),
+    ).toBeVisible({
       timeout: 15_000,
     });
 
@@ -312,8 +322,10 @@ test.describe("Sandbox", () => {
   });
 
   test("focuses the promotion choice and locks the board", async ({ page }) => {
-    await page.goto("/practice");
-    await expect(page.getByRole("heading", { name: "Sandbox" })).toBeVisible({
+    await page.goto("/?computer=off");
+    await expect(
+      page.getByRole("heading", { name: "Play ChessMerge" }),
+    ).toBeVisible({
       timeout: 15_000,
     });
 
@@ -342,8 +354,10 @@ test.describe("Sandbox", () => {
   test("drags single pieces but requires controls for merged pieces", async ({
     page,
   }) => {
-    await page.goto("/practice");
-    await expect(page.getByRole("heading", { name: "Sandbox" })).toBeVisible({
+    await page.goto("/?computer=off");
+    await expect(
+      page.getByRole("heading", { name: "Play ChessMerge" }),
+    ).toBeVisible({
       timeout: 15_000,
     });
 

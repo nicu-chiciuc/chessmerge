@@ -126,9 +126,11 @@ test("shows checkmate without suggesting a response or allowing empty selections
 
 async function openPosition(page: Page, position: string) {
   await page.goto(
-    `/practice?gameState=${encodeURIComponent(position.replaceAll(" ", "_"))}`,
+    `/?computer=off&gameState=${encodeURIComponent(position.replaceAll(" ", "_"))}`,
   );
-  await expect(page.getByRole("heading", { name: "Sandbox" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Play ChessMerge" }),
+  ).toBeVisible();
 }
 
 function square(page: Page, name: string) {

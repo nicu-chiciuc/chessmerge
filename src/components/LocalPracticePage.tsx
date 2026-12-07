@@ -4,7 +4,7 @@ import {
   useRouterState,
   useSearch,
 } from "@tanstack/react-router";
-import { ChevronDown, Link, RotateCcw, Undo2 } from "lucide-react";
+import { ChevronDown, Link, RotateCcw, Swords, Undo2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import {
@@ -105,23 +105,23 @@ function restoreSession(
 
 const defaultPosition = createInitialGameState();
 const computerChoices: { color: PieceColor | undefined; label: string }[] = [
-  { color: undefined, label: "Off" },
-  { color: "w", label: "White" },
   { color: "b", label: "Black" },
+  { color: "w", label: "White" },
+  { color: undefined, label: "Off" },
 ];
 const syncedTextEditor = { kind: "synced" } satisfies TextEditorState;
 
 export function LocalPracticePage() {
   const serializedPosition = useSearch({
-    from: "/practice",
+    from: "/",
     select: (search) => search.gameState,
   });
   const computer = useSearch({
-    from: "/practice",
-    select: (search) => search.computer,
+    from: "/",
+    select: ({ computer = "b" }) => (computer === "off" ? undefined : computer),
   });
   const level = useSearch({
-    from: "/practice",
+    from: "/",
     select: (search) => search.level ?? defaultComputerLevel,
   });
   // The server renders this page without the browser's history entry. The
@@ -174,7 +174,7 @@ function SandboxSessionView({
   savedSession: SavedSandboxSession | undefined;
   invalidLinkMessage: string | null;
 }) {
-  const navigate = useNavigate({ from: "/practice" });
+  const navigate = useNavigate({ from: "/" });
   const [session, setSession] = useState<SandboxSession>(
     () =>
       restoreSession(savedSession, initialSetup) ?? {
@@ -313,7 +313,7 @@ function SandboxSessionView({
     void navigate({
       replace: true,
       resetScroll: false,
-      search: (previous) => ({ ...previous, computer: color }),
+      search: (previous) => ({ ...previous, computer: color ?? "off" }),
       state: (previous) => previous,
     });
   }
@@ -483,10 +483,10 @@ function SandboxSessionView({
             id="sandbox-title"
             className="font-serif text-3xl font-semibold tracking-tight"
           >
-            Sandbox
+            Play ChessMerge
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Play both sides from any position.
+            Chess where two of your own pieces can share a square.
           </p>
         </div>
 
@@ -525,177 +525,197 @@ function SandboxSessionView({
         />
       </div>
 
-      <aside className="min-w-0 lg:col-start-2 lg:row-start-2 rounded-xl border border-t-4 border-t-primary bg-card p-4 shadow-sm">
-        {invalidLinkMessage && (
-          <p
-            className="mb-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive"
-            role="alert"
-          >
-            {invalidLinkMessage}
-          </p>
-        )}
-
-        <div
-          aria-labelledby="sandbox-computer"
-          className="mb-4 grid grid-cols-3 gap-2"
-          role="group"
-        >
-          <p id="sandbox-computer" className="col-span-3 text-sm font-medium">
-            Computer plays
-          </p>
-          {computerChoices.map(({ color, label }) => (
-            <Button
-              key={label}
-              type="button"
-              aria-pressed={computer === color}
-              variant={computer === color ? "default" : "outline"}
-              onClick={() => chooseComputer(color)}
+      <div className="min-w-0 space-y-4 lg:col-start-2 lg:row-start-2">
+        <aside className="rounded-xl border border-t-4 border-t-primary bg-card p-4 shadow-sm">
+          {invalidLinkMessage && (
+            <p
+              className="mb-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive"
+              role="alert"
             >
-              {label}
-            </Button>
-          ))}
-        </div>
+              {invalidLinkMessage}
+            </p>
+          )}
 
-        {computer && (
           <div
-            aria-labelledby="sandbox-level"
-            className="mb-4 grid grid-cols-5 gap-2"
+            aria-labelledby="sandbox-computer"
+            className="mb-4 grid grid-cols-3 gap-2"
             role="group"
           >
-            <p id="sandbox-level" className="col-span-5 text-sm font-medium">
-              Level
+            <p id="sandbox-computer" className="col-span-3 text-sm font-medium">
+              Computer plays
             </p>
-            {computerLevels.map((value) => (
+            {computerChoices.map(({ color, label }) => (
               <Button
-                key={value}
+                key={label}
                 type="button"
-                aria-pressed={level === value}
-                variant={level === value ? "default" : "outline"}
-                onClick={() => chooseLevel(value)}
+                aria-pressed={computer === color}
+                variant={computer === color ? "default" : "outline"}
+                onClick={() => chooseComputer(color)}
               >
-                {value}
+                {label}
               </Button>
             ))}
           </div>
-        )}
 
-        <div className="grid grid-cols-2 gap-2">
+          {computer && (
+            <div
+              aria-labelledby="sandbox-level"
+              className="mb-4 grid grid-cols-5 gap-2"
+              role="group"
+            >
+              <p id="sandbox-level" className="col-span-5 text-sm font-medium">
+                Level
+              </p>
+              {computerLevels.map((value) => (
+                <Button
+                  key={value}
+                  type="button"
+                  aria-pressed={level === value}
+                  variant={level === value ? "default" : "outline"}
+                  onClick={() => chooseLevel(value)}
+                >
+                  {value}
+                </Button>
+              ))}
+            </div>
+          )}
+
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={session.history.length === 0}
+              onClick={undo}
+            >
+              <Undo2 aria-hidden="true" />
+              Undo
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isAtSetup && session.history.length === 0}
+              onClick={reset}
+            >
+              <RotateCcw aria-hidden="true" />
+              Reset
+            </Button>
+            <Button
+              className="col-span-2"
+              type="button"
+              variant="secondary"
+              onClick={() => void copyLink()}
+            >
+              <Link aria-hidden="true" />
+              Copy link
+            </Button>
+          </div>
+
+          {copyMessage && (
+            <p
+              aria-live="polite"
+              className="pt-2 text-sm text-muted-foreground"
+            >
+              {copyMessage}
+            </p>
+          )}
+
+          <details className="group mt-2 border-t pt-2">
+            <summary className="flex min-h-10 list-none items-center justify-between rounded-md px-1 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+              Advanced
+              <ChevronDown
+                aria-hidden="true"
+                className="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+              />
+            </summary>
+
+            <div className="space-y-3 pt-3">
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium" htmlFor="sandbox-board">
+                  Board text
+                </label>
+                <Textarea
+                  id="sandbox-board"
+                  aria-describedby="sandbox-board-note"
+                  aria-invalid={
+                    boardEditor.kind === "editing" && boardEditor.error
+                      ? true
+                      : undefined
+                  }
+                  autoCapitalize="off"
+                  autoCorrect="off"
+                  className="w-[26ch] max-w-full resize-none overflow-hidden whitespace-pre font-mono text-xs leading-relaxed"
+                  rows={8}
+                  spellCheck={false}
+                  value={boardText}
+                  wrap="off"
+                  onBlur={finishBoardEditing}
+                  onChange={(event) => updateBoardFromText(event.target.value)}
+                />
+                <p
+                  id="sandbox-board-note"
+                  className="text-xs text-muted-foreground"
+                >
+                  Use . for empty squares. Uppercase is White; lowercase is
+                  Black. Join merged pieces, such as RN.
+                </p>
+                {boardEditor.kind === "editing" && boardEditor.error && (
+                  <p className="text-sm text-destructive" role="alert">
+                    {boardEditor.error}
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium" htmlFor="sandbox-femn">
+                  FEMN position
+                </label>
+                <Textarea
+                  id="sandbox-femn"
+                  aria-describedby="sandbox-femn-note"
+                  aria-invalid={
+                    positionEditor.kind === "editing" && positionEditor.error
+                      ? true
+                      : undefined
+                  }
+                  autoCapitalize="off"
+                  autoCorrect="off"
+                  className="min-h-24 resize-y font-mono text-xs leading-relaxed"
+                  spellCheck={false}
+                  value={positionText}
+                  onBlur={finishPositionEditing}
+                  onChange={(event) =>
+                    updatePositionFromText(event.target.value)
+                  }
+                />
+                <p
+                  id="sandbox-femn-note"
+                  className="text-xs text-muted-foreground"
+                >
+                  Edits update the board immediately. Invalid text resets on
+                  blur.
+                </p>
+                {positionEditor.kind === "editing" && positionEditor.error && (
+                  <p className="text-sm text-destructive" role="alert">
+                    {positionEditor.error}
+                  </p>
+                )}
+              </div>
+            </div>
+          </details>
+        </aside>
+
+        <div className="rounded-xl border bg-card p-4 shadow-sm">
+          <p className="mb-2 text-sm font-medium">Play a friend</p>
           <Button
+            className="w-full"
             type="button"
-            variant="outline"
-            disabled={session.history.length === 0}
-            onClick={undo}
+            onClick={() => void navigate({ to: "/new" })}
           >
-            <Undo2 aria-hidden="true" />
-            Undo
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isAtSetup && session.history.length === 0}
-            onClick={reset}
-          >
-            <RotateCcw aria-hidden="true" />
-            Reset
-          </Button>
-          <Button
-            className="col-span-2"
-            type="button"
-            variant="secondary"
-            onClick={() => void copyLink()}
-          >
-            <Link aria-hidden="true" />
-            Copy link
+            <Swords aria-hidden="true" />
+            Create challenge
           </Button>
         </div>
-
-        {copyMessage && (
-          <p aria-live="polite" className="pt-2 text-sm text-muted-foreground">
-            {copyMessage}
-          </p>
-        )}
-
-        <details className="group mt-2 border-t pt-2">
-          <summary className="flex min-h-10 list-none items-center justify-between rounded-md px-1 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
-            Advanced
-            <ChevronDown
-              aria-hidden="true"
-              className="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none"
-            />
-          </summary>
-
-          <div className="space-y-3 pt-3">
-            <div className="space-y-1.5">
-              <label className="text-sm font-medium" htmlFor="sandbox-board">
-                Board text
-              </label>
-              <Textarea
-                id="sandbox-board"
-                aria-describedby="sandbox-board-note"
-                aria-invalid={
-                  boardEditor.kind === "editing" && boardEditor.error
-                    ? true
-                    : undefined
-                }
-                autoCapitalize="off"
-                autoCorrect="off"
-                className="w-[26ch] max-w-full resize-none overflow-hidden whitespace-pre font-mono text-xs leading-relaxed"
-                rows={8}
-                spellCheck={false}
-                value={boardText}
-                wrap="off"
-                onBlur={finishBoardEditing}
-                onChange={(event) => updateBoardFromText(event.target.value)}
-              />
-              <p
-                id="sandbox-board-note"
-                className="text-xs text-muted-foreground"
-              >
-                Use . for empty squares. Uppercase is White; lowercase is Black.
-                Join merged pieces, such as RN.
-              </p>
-              {boardEditor.kind === "editing" && boardEditor.error && (
-                <p className="text-sm text-destructive" role="alert">
-                  {boardEditor.error}
-                </p>
-              )}
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-sm font-medium" htmlFor="sandbox-femn">
-                FEMN position
-              </label>
-              <Textarea
-                id="sandbox-femn"
-                aria-describedby="sandbox-femn-note"
-                aria-invalid={
-                  positionEditor.kind === "editing" && positionEditor.error
-                    ? true
-                    : undefined
-                }
-                autoCapitalize="off"
-                autoCorrect="off"
-                className="min-h-24 resize-y font-mono text-xs leading-relaxed"
-                spellCheck={false}
-                value={positionText}
-                onBlur={finishPositionEditing}
-                onChange={(event) => updatePositionFromText(event.target.value)}
-              />
-              <p
-                id="sandbox-femn-note"
-                className="text-xs text-muted-foreground"
-              >
-                Edits update the board immediately. Invalid text resets on blur.
-              </p>
-              {positionEditor.kind === "editing" && positionEditor.error && (
-                <p className="text-sm text-destructive" role="alert">
-                  {positionEditor.error}
-                </p>
-              )}
-            </div>
-          </div>
-        </details>
-      </aside>
+      </div>
     </section>
   );
 }

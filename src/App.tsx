@@ -1,12 +1,7 @@
 import { useQuery, useConvexAuth } from "convex/react";
 import { api } from "../convex/_generated/api";
 import { useAuthActions } from "@convex-dev/auth/react";
-import {
-  Outlet,
-  Link,
-  useNavigate,
-  useRouterState,
-} from "@tanstack/react-router";
+import { Outlet, Link, useNavigate } from "@tanstack/react-router";
 import { Toaster } from "sonner";
 import { useEffect, useRef } from "react";
 import { SamebaseAttribution } from "./components/SamebaseAttribution";
@@ -75,28 +70,32 @@ function AccountControls() {
 }
 
 export default function App() {
-  const navigate = useNavigate();
-  const pathname = useRouterState({
-    select: (state) => state.location.pathname,
-  });
-  const isGameRoute =
-    pathname.startsWith("/game") || pathname.startsWith("/practice");
-
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
       <header className="sticky top-0 z-10 flex min-h-16 flex-wrap items-center gap-2 border-b bg-white/80 px-2 py-2 shadow-sm backdrop-blur-sm sm:h-16 sm:flex-nowrap sm:gap-4 sm:px-4 sm:py-0">
-        <div className="flex min-w-0 items-center gap-2 sm:gap-4">
-          <h2 className="shrink-0 text-lg font-semibold text-primary sm:text-xl">
+        <div className="flex min-w-0 items-center gap-3 sm:gap-6">
+          <Link
+            to="/"
+            className="shrink-0 text-lg font-semibold text-primary sm:text-xl"
+          >
             ChessMerge
-          </h2>
-          {isGameRoute && (
-            <Button
-              variant="outline"
-              onClick={() => void navigate({ to: "/" })}
+          </Link>
+          <nav className="flex items-center gap-3 text-sm text-muted-foreground sm:gap-5">
+            <Link
+              to="/rules"
+              className="inline-flex min-h-11 items-center hover:text-foreground"
+              activeProps={{ className: "font-medium text-foreground" }}
             >
-              ← Lobby
-            </Button>
-          )}
+              Rules
+            </Link>
+            <Link
+              to="/about"
+              className="inline-flex min-h-11 items-center hover:text-foreground"
+              activeProps={{ className: "font-medium text-foreground" }}
+            >
+              About
+            </Link>
+          </nav>
         </div>
         <div className="ml-auto min-w-0 max-w-full">
           <AccountControls />
@@ -105,13 +104,7 @@ export default function App() {
       <main className="flex flex-1 flex-col">
         <Content />
       </main>
-      <footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 px-3 py-3 text-muted-foreground sm:px-6">
-        <Link
-          to="/about"
-          className="inline-flex min-h-11 items-center text-xs underline"
-        >
-          About
-        </Link>
+      <footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-end gap-x-6 px-3 py-3 text-muted-foreground sm:px-6">
         <SamebaseAttribution />
       </footer>
       <Toaster />

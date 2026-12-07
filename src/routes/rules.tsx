@@ -208,7 +208,7 @@ function RulesPage() {
 
         <footer className="flex flex-wrap gap-3 pb-4">
           <Button asChild>
-            <Link to="/practice">
+            <Link to="/" search={{ computer: "off" }}>
               <FlaskConical aria-hidden="true" />
               Test a position
             </Link>
