@@ -1,9 +1,16 @@
 import { ConvexQueryClient } from "@convex-dev/react-query";
 import { QueryClient } from "@tanstack/react-query";
-import { createRouter } from "@tanstack/react-router";
+import { createRouter, defaultStringifySearch } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 
 import { routeTree } from "./routeTree.gen";
+
+/** A position in the address keeps its `/` and `:`, which a query allows. */
+function stringifySearch(search: Record<string, unknown>) {
+  return defaultStringifySearch(search)
+    .replaceAll("%2F", "/")
+    .replaceAll("%3A", ":");
+}
 
 export function getRouter() {
   const convexUrl = import.meta.env["VITE_CONVEX_URL"];
@@ -24,6 +31,7 @@ export function getRouter() {
   const router = createRouter({
     routeTree,
     context: { queryClient, convexQueryClient },
+    stringifySearch,
     defaultPreload: "intent",
     scrollRestoration: true,
   });
