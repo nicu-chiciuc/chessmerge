@@ -10,7 +10,14 @@ import type {
   Piece,
   PieceType,
 } from "../../lib/chessmerge";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { TriangleAlert } from "lucide-react";
 
 // Import all chess piece SVGs
@@ -32,9 +39,20 @@ const files = ["a", "b", "c", "d", "e", "f", "g", "h"];
 const ranks = ["8", "7", "6", "5", "4", "3", "2", "1"];
 const promotionPieceTypes = ["q", "r", "b", "n"] satisfies PieceType[];
 
+/** `piece` has two letters when both pieces of a square moved. */
+interface LastMove {
+  from: Position;
+  to: Position;
+  piece: string;
+}
+
+const slideDurationMs = 200;
+
 interface ChessBoardProps {
   gameState: GameState;
-  lastMove?: { from: Position; to: Position } | null;
+  lastMove?: LastMove | null;
+  /** How many moves the position is from its start. An undo lowers it, and then no piece slides. */
+  moveNumber?: number;
   selectedSquare: Position | null;
   validMoves: Position[];
   onSquareClick: (row: number, col: number) => void;
@@ -72,6 +90,7 @@ const getPieceSvg = (piece: Piece) => {
 export function ChessBoard({
   gameState,
   lastMove = null,
+  moveNumber = 0,
   selectedSquare,
   validMoves,
   onSquareClick,
@@ -114,6 +133,64 @@ export function ChessBoard({
   const boardElementRef = useRef<HTMLDivElement>(null);
   const firstPromotionChoiceRef = useRef<HTMLButtonElement>(null);
   const promotionDestinationRef = useRef<Position | null>(null);
+  const shownMoveRef = useRef<{ key: string | null; number: number } | null>(
+    null,
+  );
+  const droppedRef = useRef(false);
+
+  // The piece of a new last move slides from its old square. This also runs
+  // when the page opens with a last move.
+  useLayoutEffect(() => {
+    const key = lastMove
+      ? [
+          lastMove.from.row,
+          lastMove.from.col,
+          lastMove.to.row,
+          lastMove.to.col,
+        ].join()
+      : null;
+    const shown = shownMoveRef.current;
+    shownMoveRef.current = { key, number: moveNumber };
+
+    if (
+      !lastMove ||
+      (shown && (shown.key === key || moveNumber < shown.number))
+    )
+      return;
+
+    // A dragged piece is already on its square.
+    const dropped = droppedRef.current;
+    droppedRef.current = false;
+    const boardElement = boardElementRef.current;
+    if (
+      dropped ||
+      !boardElement ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+
+    for (const slide of getSlides(board, lastMove)) {
+      const squareElement = boardElement.querySelector<HTMLElement>(
+        `[data-square="${files[slide.to.col]}${ranks[slide.to.row]}"]`,
+      );
+      const pieceElement = squareElement?.querySelector<HTMLElement>(
+        `[data-piece="${slide.part}"]`,
+      );
+      if (!squareElement || !pieceElement) continue;
+
+      const squareSize = squareElement.getBoundingClientRect().width;
+      const direction = flipped ? -1 : 1;
+      const x = (slide.from.col - slide.to.col) * squareSize * direction;
+      const y = (slide.from.row - slide.to.row) * squareSize * direction;
+      const timing = { duration: slideDurationMs, easing: "ease-out" };
+      pieceElement.animate(
+        [{ transform: `translate(${x}px, ${y}px)` }, { transform: "none" }],
+        timing,
+      );
+      // The piece stays above the squares that it passes.
+      squareElement.animate([{ zIndex: 40 }, { zIndex: 40 }], timing);
+    }
+  }, [board, flipped, lastMove, moveNumber]);
 
   useEffect(() => {
     if (needsPromotion) {
@@ -176,6 +253,7 @@ export function ChessBoard({
 
   const handleSquareClick = (row: number, col: number) => {
     if (!canInteract) return;
+    droppedRef.current = false;
 
     // Reset piece mode when selecting a different square
     if (
@@ -245,6 +323,7 @@ export function ChessBoard({
     setDragOverSquare(null);
 
     if (draggedFrom) {
+      droppedRef.current = true;
       // Trigger the move by clicking on the target square
       onSquareClick(row, col);
     }
@@ -539,6 +618,7 @@ function ChessPieceCell({
     if (piece.pieceType === "k") {
       return (
         <div
+          data-piece="all"
           className={`${canDrag ? "cursor-grab active:cursor-grabbing" : ""} h-full w-full p-[10%]`}
           draggable={canDrag}
           onDragStart={onDragStart}
@@ -552,6 +632,7 @@ function ChessPieceCell({
     // Single piece - show left portion (so knight's head is visible)
     return (
       <div
+        data-piece="all"
         className={`${canDrag ? "cursor-grab active:cursor-grabbing" : ""} w-full h-full p-[10%]`}
         draggable={canDrag}
         onDragStart={onDragStart}
@@ -589,9 +670,10 @@ function ChessPieceCell({
     };
 
     return (
-      <div className="relative w-full h-full flex p-[10%]">
+      <div data-piece="all" className="relative w-full h-full flex p-[10%]">
         {/* Left piece - show left side */}
         <div
+          data-piece={pieces.indexOf(leftPiece)}
           className={`w-1/2 h-full overflow-hidden relative ${getOpacity(pieces.indexOf(leftPiece))}`}
         >
           <div
@@ -603,6 +685,7 @@ function ChessPieceCell({
         </div>
         {/* Right piece - show right side */}
         <div
+          data-piece={pieces.indexOf(rightPiece)}
           className={`w-1/2 h-full overflow-hidden relative ${getOpacity(pieces.indexOf(rightPiece))}`}
         >
           <div
@@ -647,6 +730,38 @@ function ChessPieceContent({ piece, size }: ChessPieceContentProps) {
       className={`${sizeClasses[size]} object-contain`}
     />
   );
+}
+
+/**
+ * The pieces that the last move put on their squares. `part` is the whole
+ * square, or the place in the square of the one piece that joined a piece
+ * that was there.
+ */
+function getSlides(
+  board: GameState["board"],
+  move: LastMove,
+): { from: Position; to: Position; part: "all" | number }[] {
+  const cell = board[move.to.row][move.to.col];
+  const slides: ReturnType<typeof getSlides> = [
+    {
+      from: move.from,
+      to: move.to,
+      part: move.piece.length === 1 && cell.length === 2 ? 1 : "all",
+    },
+  ];
+
+  // In a castle, the rook jumps from its corner to the other side of the king.
+  const columns = move.to.col - move.from.col;
+  if (cell[0]?.pieceType === "k" && Math.abs(columns) === 2) {
+    const row = move.to.row;
+    slides.push({
+      from: { row, col: columns > 0 ? move.to.col + 1 : move.to.col - 2 },
+      to: { row, col: columns > 0 ? move.to.col - 1 : move.to.col + 1 },
+      part: "all",
+    });
+  }
+
+  return slides;
 }
 
 function getSquareLabel(
