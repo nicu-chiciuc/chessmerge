@@ -31,6 +31,8 @@ node scripts/build-engine.ts
 
 It builds `src/components/chessmerge_engine.wasm`, which the app ships and CI rebuilds to check. `src/wasm.rs` describes the exports, and `src/components/botWorker.ts` uses them.
 
+In the browser, a number of positions limits the search, not a time, so a level plays the same on a fast computer and on a slow phone. `src/components/computerLevel.ts` holds the number for each level.
+
 ## Where the engine differs
 
 It refuses a position with two kings of one color or a king in a merged cell. The TypeScript rules accept both.

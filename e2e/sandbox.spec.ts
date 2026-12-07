@@ -213,6 +213,11 @@ test.describe("Sandbox", () => {
       expect(new URL(page.url()).searchParams.get("computer")).toBe("b");
     }).toPass();
 
+    await page.getByRole("button", { name: "5", exact: true }).click();
+    await expect
+      .poll(() => new URL(page.url()).searchParams.get("level"))
+      .toBe("5");
+
     await square(page, "e2").click();
     await expect(square(page, "e3")).toHaveAttribute("data-legal-move", "true");
     await square(page, "e3").click();

@@ -1,24 +1,24 @@
 import { FEMN, getAllMovesForCell } from "../../lib/chessmerge.ts";
 import type { GameState, Move, Position } from "../../lib/chessmerge.ts";
 import engineUrl from "./chessmerge_engine.wasm?url";
-
-const thinkingTimeMs = 1500;
+import { positionsForLevel } from "./computerLevel.ts";
+import type { ComputerLevel, ComputerRequest } from "./computerLevel.ts";
 
 /** The exports `engine/src/wasm.rs` describes. */
-const engine = WebAssembly.instantiateStreaming(fetch(engineUrl), {
-  env: { now_ms: () => performance.now() },
-}).then(({ instance }) => {
-  const { memory, input_ptr, output_ptr, choose_move } = instance.exports;
-  if (
-    !(memory instanceof WebAssembly.Memory) ||
-    typeof input_ptr !== "function" ||
-    typeof output_ptr !== "function" ||
-    typeof choose_move !== "function"
-  ) {
-    throw new Error("The engine file lacks the expected exports.");
-  }
-  return { memory, input_ptr, output_ptr, choose_move };
-});
+const engine = WebAssembly.instantiateStreaming(fetch(engineUrl)).then(
+  ({ instance }) => {
+    const { memory, input_ptr, output_ptr, choose_move } = instance.exports;
+    if (
+      !(memory instanceof WebAssembly.Memory) ||
+      typeof input_ptr !== "function" ||
+      typeof output_ptr !== "function" ||
+      typeof choose_move !== "function"
+    ) {
+      throw new Error("The engine file lacks the expected exports.");
+    }
+    return { memory, input_ptr, output_ptr, choose_move };
+  },
+);
 
 function square(text: string): Position {
   return { row: 8 - Number(text[1]), col: text.charCodeAt(0) - 97 };
@@ -29,14 +29,17 @@ function square(text: string): Position {
  * `e7e8,pn,base,q`. The board's own legal move with the same squares and
  * piece is the move to play.
  */
-async function chooseMove(gameState: GameState): Promise<Move | null> {
+async function chooseMove(
+  gameState: GameState,
+  level: ComputerLevel,
+): Promise<Move | null> {
   const { memory, input_ptr, output_ptr, choose_move } = await engine;
   const input = new Uint8Array(memory.buffer, input_ptr(), 256);
   const { written } = new TextEncoder().encodeInto(
     FEMN.toFEMNGame(gameState),
     input,
   );
-  const length: number = choose_move(written, thinkingTimeMs, 0);
+  const length: number = choose_move(written, positionsForLevel[level], 0);
   if (length <= 0) {
     return null;
   }
@@ -56,6 +59,6 @@ async function chooseMove(gameState: GameState): Promise<Move | null> {
   );
 }
 
-self.onmessage = async (event: MessageEvent<GameState>) => {
-  self.postMessage(await chooseMove(event.data));
+self.onmessage = async (event: MessageEvent<ComputerRequest>) => {
+  self.postMessage(await chooseMove(event.data.gameState, event.data.level));
 };

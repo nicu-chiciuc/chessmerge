@@ -16,6 +16,8 @@ import type {
   Position,
 } from "../../lib/chessmerge";
 import { ChessBoard } from "./ChessBoard";
+import { computerLevels, defaultComputerLevel } from "./computerLevel";
+import type { ComputerLevel, ComputerRequest } from "./computerLevel";
 import {
   formatSandboxPosition,
   isDefaultSandboxPosition,
@@ -56,6 +58,10 @@ export function LocalPracticePage() {
     from: "/practice",
     select: (search) => search.computer,
   });
+  const level = useSearch({
+    from: "/practice",
+    select: (search) => search.level ?? defaultComputerLevel,
+  });
   const parsedPosition = useMemo<SandboxPositionResult>(
     () =>
       serializedPosition
@@ -75,6 +81,7 @@ export function LocalPracticePage() {
   return (
     <SandboxSessionView
       computer={computer}
+      level={level}
       initialSetup={setup}
       invalidLinkMessage={invalidLinkMessage}
     />
@@ -83,11 +90,13 @@ export function LocalPracticePage() {
 
 function SandboxSessionView({
   computer,
+  level,
   initialSetup,
   invalidLinkMessage,
 }: {
   /** The color the computer plays, or undefined when people play both sides. */
   computer: PieceColor | undefined;
+  level: ComputerLevel;
   initialSetup: GameState;
   invalidLinkMessage: string | null;
 }) {
@@ -197,12 +206,15 @@ function SandboxSessionView({
         commitMove(event.data);
       }
     };
-    worker.postMessage(session.position);
+    worker.postMessage({
+      gameState: session.position,
+      level,
+    } satisfies ComputerRequest);
     return () => worker.terminate();
     // commitMove only reads `session`, so this render's copy is current for as
     // long as this effect runs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [computerToMove, session]);
+  }, [computerToMove, level, session]);
 
   function chooseComputer(color: PieceColor | undefined) {
     clearInteraction();
@@ -210,6 +222,17 @@ function SandboxSessionView({
       replace: true,
       resetScroll: false,
       search: (previous) => ({ ...previous, computer: color }),
+    });
+  }
+
+  function chooseLevel(nextLevel: ComputerLevel) {
+    void navigate({
+      replace: true,
+      resetScroll: false,
+      search: (previous) => ({
+        ...previous,
+        level: nextLevel === defaultComputerLevel ? undefined : nextLevel,
+      }),
     });
   }
 
@@ -435,6 +458,29 @@ function SandboxSessionView({
               </Button>
             ))}
           </div>
+
+          {computer && (
+            <div
+              aria-labelledby="sandbox-level"
+              className="mb-4 grid grid-cols-5 gap-2"
+              role="group"
+            >
+              <p id="sandbox-level" className="col-span-5 text-sm font-medium">
+                Level
+              </p>
+              {computerLevels.map((value) => (
+                <Button
+                  key={value}
+                  type="button"
+                  aria-pressed={level === value}
+                  variant={level === value ? "default" : "outline"}
+                  onClick={() => chooseLevel(value)}
+                >
+                  {value}
+                </Button>
+              ))}
+            </div>
+          )}
 
           <div className="grid grid-cols-2 gap-2">
             <Button
