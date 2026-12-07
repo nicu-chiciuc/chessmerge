@@ -228,7 +228,9 @@ test.describe("shareable challenges", () => {
       ).toBeFocused();
 
       const gameUrl = creatorPage.url();
-      await creatorPage.getByRole("button", { name: /Lobby/ }).click();
+      await creatorPage
+        .getByRole("link", { name: "ChessMerge", exact: true })
+        .click();
       await expect(creatorPage).toHaveURL("/");
       const resumeGame = creatorPage
         .getByRole("heading", { name: "My games" })
@@ -278,7 +280,7 @@ test.describe("shareable challenges", () => {
         `${currentName!} settings`,
       );
       await expect(
-        guestPage.getByRole("button", { name: /Lobby/ }),
+        guestPage.getByRole("link", { name: "ChessMerge", exact: true }),
       ).toBeVisible();
       await expect(
         guestPage.getByRole("button", { name: "Sign out" }),
@@ -502,7 +504,9 @@ test.describe("shareable challenges", () => {
           .getByRole("status"),
       ).toContainText("White wins");
 
-      await creatorPage.getByRole("button", { name: /Lobby/ }).click();
+      await creatorPage
+        .getByRole("link", { name: "ChessMerge", exact: true })
+        .click();
       const myGames = creatorPage
         .getByRole("heading", { name: "My games" })
         .locator("..");

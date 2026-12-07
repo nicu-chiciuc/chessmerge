@@ -4,7 +4,7 @@ import {
   useRouterState,
   useSearch,
 } from "@tanstack/react-router";
-import { ChevronDown, Link, RotateCcw, Undo2 } from "lucide-react";
+import { ChevronDown, Link, RotateCcw, Swords, Undo2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import {
@@ -20,7 +20,7 @@ import type {
   PieceColor,
   Position,
 } from "../../lib/chessmerge";
-import { ChessBoard } from "./ChessBoard";
+import { ChessBoard, boardFitClass } from "./ChessBoard";
 import {
   computerLevels,
   defaultComputerLevel,
@@ -105,23 +105,23 @@ function restoreSession(
 
 const defaultPosition = createInitialGameState();
 const computerChoices: { color: PieceColor | undefined; label: string }[] = [
-  { color: undefined, label: "Off" },
-  { color: "w", label: "White" },
   { color: "b", label: "Black" },
+  { color: "w", label: "White" },
+  { color: undefined, label: "Off" },
 ];
 const syncedTextEditor = { kind: "synced" } satisfies TextEditorState;
 
 export function LocalPracticePage() {
   const serializedPosition = useSearch({
-    from: "/practice",
+    from: "/",
     select: (search) => search.gameState,
   });
   const computer = useSearch({
-    from: "/practice",
-    select: (search) => search.computer,
+    from: "/",
+    select: ({ computer = "b" }) => (computer === "off" ? undefined : computer),
   });
   const level = useSearch({
-    from: "/practice",
+    from: "/",
     select: (search) => search.level ?? defaultComputerLevel,
   });
   // The server renders this page without the browser's history entry. The
@@ -174,7 +174,7 @@ function SandboxSessionView({
   savedSession: SavedSandboxSession | undefined;
   invalidLinkMessage: string | null;
 }) {
-  const navigate = useNavigate({ from: "/practice" });
+  const navigate = useNavigate({ from: "/" });
   const [session, setSession] = useState<SandboxSession>(
     () =>
       restoreSession(savedSession, initialSetup) ?? {
@@ -313,7 +313,7 @@ function SandboxSessionView({
     void navigate({
       replace: true,
       resetScroll: false,
-      search: (previous) => ({ ...previous, computer: color }),
+      search: (previous) => ({ ...previous, computer: color ?? "off" }),
       state: (previous) => previous,
     });
   }
@@ -391,8 +391,13 @@ function SandboxSessionView({
     clearInteraction();
   }
 
+  /** Starts again from the standard starting position, whatever the page opened with. */
   function reset() {
-    showSession({ ...session, position: session.setup, history: [] });
+    showSession({
+      setup: defaultPosition,
+      position: defaultPosition,
+      history: [],
+    });
     setBoardEditor(syncedTextEditor);
     setPositionEditor(syncedTextEditor);
     clearInteraction();
@@ -468,25 +473,23 @@ function SandboxSessionView({
     positionEditor.kind === "editing"
       ? positionEditor.value
       : formatSandboxPosition(session.position);
-  const isAtSetup =
-    serializeSandboxPosition(session.position) ===
-    serializeSandboxPosition(session.setup);
+  const isAtStart = isDefaultSandboxPosition(session.position);
 
   return (
     <section
       aria-labelledby="sandbox-title"
-      className="px-4 py-6 sm:px-6 lg:py-8"
+      className="grid items-start gap-5 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:grid-rows-[auto_1fr] lg:gap-x-6 lg:py-4"
     >
-      <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
+      <header className="flex flex-wrap items-end justify-between gap-3 lg:col-start-2 lg:row-start-1">
         <div>
           <h1
             id="sandbox-title"
             className="font-serif text-3xl font-semibold tracking-tight"
           >
-            Sandbox
+            Play ChessMerge
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Play both sides from any position.
+            Chess where two of your own pieces can share a square.
           </p>
         </div>
 
@@ -507,24 +510,26 @@ function SandboxSessionView({
         </div>
       </header>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,3fr)_18rem] lg:gap-6">
-        <div className="mx-auto min-w-0 w-full max-w-3xl">
-          <ChessBoard
-            gameState={session.position}
-            lastMove={session.history[session.history.length - 1]?.move}
-            moveNumber={session.history.length}
-            selectedSquare={selectedSquare}
-            validMoves={validMoves.map((move) => move.to)}
-            onSquareClick={handleSquareClick}
-            onPieceSelectionChange={setSelectedPieceMode}
-            flipped={computer === "w"}
-            isMyTurn={!computerToMove}
-            needsPromotion={needsPromotion?.to ?? null}
-            setSelectedPromotion={selectPromotion}
-          />
-        </div>
+      <div
+        className={`${boardFitClass} lg:col-start-1 lg:row-span-2 lg:row-start-1`}
+      >
+        <ChessBoard
+          gameState={session.position}
+          lastMove={session.history[session.history.length - 1]?.move}
+          moveNumber={session.history.length}
+          selectedSquare={selectedSquare}
+          validMoves={validMoves.map((move) => move.to)}
+          onSquareClick={handleSquareClick}
+          onPieceSelectionChange={setSelectedPieceMode}
+          flipped={computer === "w"}
+          isMyTurn={!computerToMove}
+          needsPromotion={needsPromotion?.to ?? null}
+          setSelectedPromotion={selectPromotion}
+        />
+      </div>
 
-        <aside className="min-w-0 rounded-xl border border-t-4 border-t-primary bg-card p-4 shadow-sm">
+      <div className="min-w-0 space-y-4 lg:col-start-2 lg:row-start-2">
+        <aside className="rounded-xl border bg-card p-4 shadow-sm">
           {invalidLinkMessage && (
             <p
               className="mb-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive"
@@ -591,7 +596,7 @@ function SandboxSessionView({
             <Button
               type="button"
               variant="outline"
-              disabled={isAtSetup && session.history.length === 0}
+              disabled={isAtStart && session.history.length === 0}
               onClick={reset}
             >
               <RotateCcw aria-hidden="true" />
@@ -701,6 +706,18 @@ function SandboxSessionView({
             </div>
           </details>
         </aside>
+
+        <div className="rounded-xl border bg-card p-4 shadow-sm">
+          <p className="mb-2 text-sm font-medium">Play a friend</p>
+          <Button
+            className="w-full"
+            type="button"
+            onClick={() => void navigate({ to: "/new" })}
+          >
+            <Swords aria-hidden="true" />
+            Create challenge
+          </Button>
+        </div>
       </div>
     </section>
   );

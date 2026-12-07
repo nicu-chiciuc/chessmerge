@@ -3,7 +3,7 @@ import { useMutation } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { useNavigate } from "@tanstack/react-router";
 import { api } from "../../convex/_generated/api";
-import { ChessBoard } from "./ChessBoard";
+import { ChessBoard, boardFitClass } from "./ChessBoard";
 import { GameInfo } from "./GameInfo";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { getAllMovesForCell } from "../../lib/chessmerge";
@@ -251,7 +251,7 @@ export function ChessGame({
 
   return (
     <div className="mt-4 flex flex-col xl:grid xl:grid-cols-4 gap-4 xl:gap-6">
-      <div className="w-full max-w-3xl xl:col-span-3 mx-auto">
+      <div className={`${boardFitClass} xl:col-span-3`}>
         <ChessBoard
           gameState={gameState}
           lastMove={lastMove}

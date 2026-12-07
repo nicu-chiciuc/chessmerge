@@ -6,7 +6,7 @@ const previewBoard = createPreviewBoard();
 export function ChallengeBoardPreview() {
   return (
     <section
-      className="order-last min-w-0 md:order-first"
+      className="order-last min-w-0 md:order-first md:w-full md:max-w-[max(20rem,calc(100dvh-13rem))] md:self-start md:justify-self-center"
       aria-label="ChessMerge board preview"
     >
       <div className="flex min-h-12 items-center justify-between gap-3 px-0.5 py-2">

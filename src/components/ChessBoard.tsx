@@ -87,6 +87,14 @@ const getPieceSvg = (piece: Piece) => {
   return pieceMap[piece.color][piece.pieceType];
 };
 
+/**
+ * The width of the box that holds a board. On large screens the height of the
+ * window limits it: 12rem is the page header, the space above the board, and
+ * the rows above and below the squares.
+ */
+export const boardFitClass =
+  "mx-auto w-full min-w-0 max-w-3xl lg:max-w-[min(48rem,max(20rem,calc(100dvh-12rem)))]";
+
 export function ChessBoard({
   gameState,
   lastMove = null,

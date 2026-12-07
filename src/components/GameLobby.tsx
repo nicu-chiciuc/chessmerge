@@ -2,7 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useHydrated, useNavigate } from "@tanstack/react-router";
 import type { FunctionReturnType } from "convex/server";
 import { useQuery } from "convex/react";
-import { BookOpen, FlaskConical, Swords } from "lucide-react";
+import { BookOpen } from "lucide-react";
 
 import { api } from "../../convex/_generated/api";
 import { Button } from "@/components/ui/button";
@@ -29,40 +29,7 @@ export function GameLobby({
   const isHydrated = useHydrated();
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 px-3 py-6 sm:px-6 sm:py-10">
-      <section className="rounded-xl border bg-card p-5 shadow-sm sm:p-8">
-        <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-          <div>
-            <h1 className="font-serif text-[clamp(2rem,6vw,3.5rem)] leading-none tracking-tight">
-              Play ChessMerge
-            </h1>
-            <p className="mt-3 max-w-2xl text-sm text-muted-foreground sm:text-base">
-              Challenge a friend or agent, watch a live game, or test a
-              position.
-            </p>
-          </div>
-          <div className="grid gap-2 min-[420px]:grid-cols-2 sm:grid-cols-1">
-            <Button
-              size="lg"
-              className="justify-center gap-2"
-              onClick={() => void navigate({ to: "/new" })}
-            >
-              <Swords aria-hidden="true" />
-              Create challenge
-            </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              className="justify-center gap-2"
-              onClick={() => void navigate({ to: "/practice" })}
-            >
-              <FlaskConical aria-hidden="true" />
-              Sandbox
-            </Button>
-          </div>
-        </div>
-      </section>
-
+    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 pb-6 sm:px-6 sm:pb-10">
       <div
         className={
           isAuthenticated

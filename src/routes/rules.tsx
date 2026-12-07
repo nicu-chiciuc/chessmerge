@@ -208,7 +208,7 @@ function RulesPage() {
 
         <footer className="flex flex-wrap gap-3 pb-4">
           <Button asChild>
-            <Link to="/practice">
+            <Link to="/" search={{ computer: "off" }}>
               <FlaskConical aria-hidden="true" />
               Test a position
             </Link>
@@ -235,7 +235,7 @@ function RuleLink({ href, children }: { href: string; children: ReactNode }) {
 
 function Decision({ children }: { children: ReactNode }) {
   return (
-    <aside className="mt-6 border-l-4 border-primary bg-secondary/45 px-4 py-3">
+    <aside className="mt-6 rounded-lg bg-secondary/45 px-4 py-3">
       <p className="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-primary">
         ChessMerge ruling
       </p>
