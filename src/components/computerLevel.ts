@@ -18,5 +18,8 @@ export const positionsForLevel: Record<ComputerLevel, number> = {
   5: 2_621_440,
 };
 
+/** The computer's move shows no sooner than this after its turn starts. */
+export const minimumComputerWaitMs = 150;
+
 /** What the page sends to `botWorker.ts`. */
 export type ComputerRequest = { gameState: GameState; level: ComputerLevel };
