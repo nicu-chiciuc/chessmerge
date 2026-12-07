@@ -391,8 +391,13 @@ function SandboxSessionView({
     clearInteraction();
   }
 
+  /** Starts again from the standard starting position, whatever the page opened with. */
   function reset() {
-    showSession({ ...session, position: session.setup, history: [] });
+    showSession({
+      setup: defaultPosition,
+      position: defaultPosition,
+      history: [],
+    });
     setBoardEditor(syncedTextEditor);
     setPositionEditor(syncedTextEditor);
     clearInteraction();
@@ -468,9 +473,7 @@ function SandboxSessionView({
     positionEditor.kind === "editing"
       ? positionEditor.value
       : formatSandboxPosition(session.position);
-  const isAtSetup =
-    serializeSandboxPosition(session.position) ===
-    serializeSandboxPosition(session.setup);
+  const isAtStart = isDefaultSandboxPosition(session.position);
 
   return (
     <section
@@ -593,7 +596,7 @@ function SandboxSessionView({
             <Button
               type="button"
               variant="outline"
-              disabled={isAtSetup && session.history.length === 0}
+              disabled={isAtStart && session.history.length === 0}
               onClick={reset}
             >
               <RotateCcw aria-hidden="true" />

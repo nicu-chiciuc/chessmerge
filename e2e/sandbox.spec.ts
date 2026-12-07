@@ -319,6 +319,17 @@ test.describe("Sandbox", () => {
     await expect(
       sharedPage.getByRole("button", { name: "Undo" }),
     ).toBeDisabled();
+
+    // Reset gives the standard starting position, also from a shared link.
+    await expect(async () => {
+      await sharedPage.getByRole("button", { name: "Reset" }).click();
+      await expect(square(sharedPage, "e8")).toHaveAttribute(
+        "aria-label",
+        /black king/i,
+        { timeout: 1_000 },
+      );
+    }).toPass();
+    await expect.poll(() => gameStateParam(sharedPage)).toBeNull();
   });
 
   test("focuses the promotion choice and locks the board", async ({ page }) => {
@@ -372,7 +383,7 @@ test.describe("Sandbox", () => {
       /white king/i,
     );
 
-    await page.getByRole("button", { name: "Reset" }).click();
+    await page.getByRole("button", { name: "Undo" }).click();
 
     const mergedSquare = square(page, "d5");
     await expect(mergedSquare.locator('[draggable="true"]')).toHaveCount(0);
