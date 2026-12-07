@@ -106,24 +106,12 @@ export default function App() {
         <Content />
       </main>
       <footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 px-3 py-3 text-muted-foreground sm:px-6">
-        <p className="py-3 text-xs">
-          Pieces adapted from{" "}
-          <a
-            href="https://commons.wikimedia.org/wiki/Template:SVG_chess_pieces"
-            className="underline"
-          >
-            Cburnett and contributors
-          </a>
-          {", "}
-          <a
-            href="https://creativecommons.org/licenses/by-sa/3.0/"
-            rel="license"
-            className="underline"
-          >
-            CC BY-SA 3.0
-          </a>
-          .
-        </p>
+        <Link
+          to="/about"
+          className="inline-flex min-h-11 items-center text-xs underline"
+        >
+          About
+        </Link>
         <SamebaseAttribution />
       </footer>
       <Toaster />
