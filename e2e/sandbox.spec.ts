@@ -282,6 +282,8 @@ test.describe("Sandbox", () => {
     await square(page, "e7").click();
     await expect(page.getByText("White to move")).toBeVisible();
     await expect.poll(() => gameStateParam(page)).toBe(serializedAfterKingMove);
+    // The address shows the position as written, without percent codes.
+    expect(page.url()).toContain(`gameState=${serializedAfterKingMove}`);
 
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.getByRole("button", { name: "Copy link" }).click();
