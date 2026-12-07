@@ -47,18 +47,18 @@ pub const WEIGHT_NAMES: [&str; 13] = [
 impl Weights {
     pub const DEFAULT: Weights = Weights {
         pawn: 100.0,
-        knight: 300.0,
-        bishop: 320.0,
-        rook: 500.0,
-        queen: 900.0,
-        pawn_advance: 8.0,
-        minor_center: 10.0,
-        major_center: 4.0,
-        king_shelter: 12.0,
-        doubled_pawn: -15.0,
-        bishop_pair: 30.0,
-        rook_open_file: 15.0,
-        merge_bonus: 0.0,
+        knight: 282.0,
+        bishop: 346.0,
+        rook: 505.0,
+        queen: 895.0,
+        pawn_advance: 25.0,
+        minor_center: 24.0,
+        major_center: 6.0,
+        king_shelter: 11.0,
+        doubled_pawn: -31.0,
+        bishop_pair: 27.0,
+        rook_open_file: 5.0,
+        merge_bonus: 67.0,
     };
 
     pub const fn from_array(values: [f64; 13]) -> Weights {
