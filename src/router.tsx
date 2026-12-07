@@ -8,8 +8,8 @@ import { routeTree } from "./routeTree.gen";
 /** A position in the address keeps its `/` and `:`, which a query allows. */
 function stringifySearch(search: Record<string, unknown>) {
   return defaultStringifySearch(search)
-    .replaceAll("%2F", "/")
-    .replaceAll("%3A", ":");
+    .replace(/%2F/g, "/")
+    .replace(/%3A/g, ":");
 }
 
 export function getRouter() {
