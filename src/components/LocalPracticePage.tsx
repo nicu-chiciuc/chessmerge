@@ -1,4 +1,9 @@
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import {
+  useHydrated,
+  useNavigate,
+  useRouterState,
+  useSearch,
+} from "@tanstack/react-router";
 import { ChevronDown, Link, RotateCcw, Undo2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
@@ -16,6 +21,8 @@ import type {
   Position,
 } from "../../lib/chessmerge";
 import { ChessBoard } from "./ChessBoard";
+import { computerLevels, defaultComputerLevel } from "./computerLevel";
+import type { ComputerLevel, ComputerRequest } from "./computerLevel";
 import {
   formatSandboxPosition,
   isDefaultSandboxPosition,
@@ -36,7 +43,60 @@ type TextEditorState =
 interface SandboxSession {
   setup: GameState;
   position: GameState;
-  history: GameState[];
+  /** Each move played, with the position it was played from. */
+  history: { position: GameState; move: Move }[];
+}
+
+/**
+ * The setup and the moves played from it. The page keeps them in the browser's
+ * history entry, so a reload restores Undo and Reset. A link someone else
+ * opens has no entry state and starts from the position in its address.
+ */
+type SavedSandboxSession = { setup: string; moves: Move[] };
+
+declare module "@tanstack/react-router" {
+  interface HistoryState {
+    sandbox?: SavedSandboxSession;
+  }
+}
+
+function saveSession(session: SandboxSession): SavedSandboxSession {
+  return {
+    setup: serializeSandboxPosition(session.setup),
+    moves: session.history.map(({ move }) => move),
+  };
+}
+
+/** Null when the saved moves do not lead to the position in the address. */
+function restoreSession(
+  saved: SavedSandboxSession | undefined,
+  shown: GameState,
+): SandboxSession | null {
+  if (!saved) {
+    return null;
+  }
+
+  try {
+    const setup = parseSandboxPosition(saved.setup);
+    if (setup.kind === "invalid") {
+      return null;
+    }
+
+    const history: SandboxSession["history"] = [];
+    let position = setup.gameState;
+    for (const move of saved.moves) {
+      history.push({ position, move });
+      position = applyMove(position, move);
+    }
+
+    return serializeSandboxPosition(position) ===
+      serializeSandboxPosition(shown)
+      ? { setup: setup.gameState, position, history }
+      : null;
+  } catch {
+    // The entry state came from an older version of the page.
+    return null;
+  }
 }
 
 const defaultPosition = createInitialGameState();
@@ -56,6 +116,17 @@ export function LocalPracticePage() {
     from: "/practice",
     select: (search) => search.computer,
   });
+  const level = useSearch({
+    from: "/practice",
+    select: (search) => search.level ?? defaultComputerLevel,
+  });
+  // The server renders this page without the browser's history entry. The
+  // saved session is read after hydration, and the key then starts the
+  // session view again with it.
+  const isHydrated = useHydrated();
+  const savedSession = useRouterState({
+    select: (state) => state.location.state.sandbox,
+  });
   const parsedPosition = useMemo<SandboxPositionResult>(
     () =>
       serializedPosition
@@ -74,8 +145,11 @@ export function LocalPracticePage() {
 
   return (
     <SandboxSessionView
+      key={isHydrated ? "browser" : "server"}
       computer={computer}
+      level={level}
       initialSetup={setup}
+      savedSession={isHydrated ? savedSession : undefined}
       invalidLinkMessage={invalidLinkMessage}
     />
   );
@@ -83,20 +157,28 @@ export function LocalPracticePage() {
 
 function SandboxSessionView({
   computer,
+  level,
   initialSetup,
+  savedSession,
   invalidLinkMessage,
 }: {
   /** The color the computer plays, or undefined when people play both sides. */
   computer: PieceColor | undefined;
+  level: ComputerLevel;
   initialSetup: GameState;
+  /** Read once, when the page opens. */
+  savedSession: SavedSandboxSession | undefined;
   invalidLinkMessage: string | null;
 }) {
   const navigate = useNavigate({ from: "/practice" });
-  const [session, setSession] = useState<SandboxSession>(() => ({
-    setup: initialSetup,
-    position: initialSetup,
-    history: [],
-  }));
+  const [session, setSession] = useState<SandboxSession>(
+    () =>
+      restoreSession(savedSession, initialSetup) ?? {
+        setup: initialSetup,
+        position: initialSetup,
+        history: [],
+      },
+  );
   const [selectedSquare, setSelectedSquare] = useState<Position | null>(null);
   const [selectedPieceMode, setSelectedPieceMode] =
     useState<PieceSelectionMode>("both");
@@ -166,6 +248,10 @@ function SandboxSessionView({
           ? undefined
           : serializeSandboxPosition(nextSession.position),
       }),
+      state: (previous) => ({
+        ...previous,
+        sandbox: saveSession(nextSession),
+      }),
     });
   }
 
@@ -173,7 +259,7 @@ function SandboxSessionView({
     showSession({
       ...session,
       position: applyMove(session.position, move),
-      history: [...session.history, session.position],
+      history: [...session.history, { position: session.position, move }],
     });
     setBoardEditor(syncedTextEditor);
     setPositionEditor(syncedTextEditor);
@@ -197,12 +283,15 @@ function SandboxSessionView({
         commitMove(event.data);
       }
     };
-    worker.postMessage(session.position);
+    worker.postMessage({
+      gameState: session.position,
+      level,
+    } satisfies ComputerRequest);
     return () => worker.terminate();
     // commitMove only reads `session`, so this render's copy is current for as
     // long as this effect runs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [computerToMove, session]);
+  }, [computerToMove, level, session]);
 
   function chooseComputer(color: PieceColor | undefined) {
     clearInteraction();
@@ -210,6 +299,19 @@ function SandboxSessionView({
       replace: true,
       resetScroll: false,
       search: (previous) => ({ ...previous, computer: color }),
+      state: (previous) => previous,
+    });
+  }
+
+  function chooseLevel(nextLevel: ComputerLevel) {
+    void navigate({
+      replace: true,
+      resetScroll: false,
+      search: (previous) => ({
+        ...previous,
+        level: nextLevel === defaultComputerLevel ? undefined : nextLevel,
+      }),
+      state: (previous) => previous,
     });
   }
 
@@ -254,19 +356,19 @@ function SandboxSessionView({
     // Against the computer, undo goes back to the previous position where it
     // is your turn, so the computer does not answer again at once.
     let history = session.history;
-    let previousPosition = history[history.length - 1];
-    if (previousPosition?.options.turn === computer && history.length > 1) {
+    let previous = history[history.length - 1];
+    if (previous?.position.options.turn === computer && history.length > 1) {
       history = history.slice(0, -1);
-      previousPosition = history[history.length - 1];
+      previous = history[history.length - 1];
     }
 
-    if (!previousPosition) {
+    if (!previous) {
       return;
     }
 
     showSession({
       ...session,
-      position: previousPosition,
+      position: previous.position,
       history: history.slice(0, -1),
     });
     setBoardEditor(syncedTextEditor);
@@ -394,6 +496,7 @@ function SandboxSessionView({
         <div className="mx-auto min-w-0 w-full max-w-3xl">
           <ChessBoard
             gameState={session.position}
+            lastMove={session.history[session.history.length - 1]?.move}
             selectedSquare={selectedSquare}
             validMoves={validMoves.map((move) => move.to)}
             onSquareClick={handleSquareClick}
@@ -435,6 +538,29 @@ function SandboxSessionView({
               </Button>
             ))}
           </div>
+
+          {computer && (
+            <div
+              aria-labelledby="sandbox-level"
+              className="mb-4 grid grid-cols-5 gap-2"
+              role="group"
+            >
+              <p id="sandbox-level" className="col-span-5 text-sm font-medium">
+                Level
+              </p>
+              {computerLevels.map((value) => (
+                <Button
+                  key={value}
+                  type="button"
+                  aria-pressed={level === value}
+                  variant={level === value ? "default" : "outline"}
+                  onClick={() => chooseLevel(value)}
+                >
+                  {value}
+                </Button>
+              ))}
+            </div>
+          )}
 
           <div className="grid grid-cols-2 gap-2">
             <Button

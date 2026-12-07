@@ -243,35 +243,24 @@ pub fn evaluate(state: &State, weights: &Weights) -> f64 {
     score
 }
 
-/// How long and how deep `choose_move` may look.
+/// How deep `choose_move` may look and how many positions it may visit.
+///
+/// A count of positions, not a time, limits the bot in the browser: the same
+/// count gives the same move on a fast computer and on a slow phone.
 #[derive(Clone, Copy)]
 pub struct Limits {
     pub max_depth: u32,
-    /// Milliseconds. `f64::INFINITY` means no time limit.
-    pub time_ms: f64,
-    /// The clock, in milliseconds. Only read when `time_ms` is finite.
-    pub now: fn() -> f64,
+    /// Positions over all rounds. The first round always finishes.
+    pub max_nodes: u64,
 }
 
 impl Limits {
     pub fn depth(max_depth: u32) -> Limits {
         Limits {
             max_depth,
-            time_ms: f64::INFINITY,
-            now: || 0.0,
+            max_nodes: u64::MAX,
         }
     }
-}
-
-/// Milliseconds since the first call, for `Limits::now` outside the browser.
-#[cfg(not(target_arch = "wasm32"))]
-pub fn clock_ms() -> f64 {
-    static START: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
-    START
-        .get_or_init(std::time::Instant::now)
-        .elapsed()
-        .as_secs_f64()
-        * 1000.0
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -283,17 +272,12 @@ pub struct BotResult {
     pub nodes: u64,
 }
 
-struct Timeout;
-
-/// The search reads the clock once for this many calls.
-const CLOCK_INTERVAL: u32 = 32;
+struct OutOfNodes;
 
 struct Search<'a> {
     weights: &'a Weights,
     values: [f64; 8],
-    deadline: f64,
-    now: fn() -> f64,
-    clock_countdown: u32,
+    max_nodes: u64,
     root_moves: Vec<Move>,
     best_root_key: Option<u32>,
     nodes: u64,
@@ -394,16 +378,10 @@ impl Search<'_> {
         alpha: f64,
         beta: f64,
         ply: usize,
-    ) -> Result<f64, Timeout> {
+    ) -> Result<f64, OutOfNodes> {
         self.nodes += 1;
-        if self.deadline.is_finite() {
-            if self.clock_countdown == 0 {
-                self.clock_countdown = CLOCK_INTERVAL;
-                if (self.now)() > self.deadline {
-                    return Err(Timeout);
-                }
-            }
-            self.clock_countdown -= 1;
+        if self.nodes > self.max_nodes {
+            return Err(OutOfNodes);
         }
         // Sandbox positions can leave a king where the other side can take it.
         if !state.has_king(state.turn) {
@@ -460,7 +438,7 @@ impl Search<'_> {
         beta: f64,
         ply: usize,
         list: &[(f64, Move)],
-    ) -> Result<f64, Timeout> {
+    ) -> Result<f64, OutOfNodes> {
         let mut best = f64::NEG_INFINITY;
         for &(_, mv) in list {
             let next = state.apply(mv);
@@ -493,8 +471,8 @@ impl Search<'_> {
     }
 }
 
-/// Looks one more turn ahead each round until the time runs out or
-/// `max_depth` is reached, and returns the best move of the last full round.
+/// Looks one more turn ahead each round until `max_nodes` positions are
+/// visited or `max_depth` is reached, and returns the best move of the last full round.
 /// Returns `None` when a king is missing or the side to move has no legal move.
 pub fn choose_move(state: &State, weights: &Weights, limits: Limits) -> Option<BotResult> {
     if !state.has_king(WHITE) || !state.has_king(BLACK) {
@@ -507,13 +485,7 @@ pub fn choose_move(state: &State, weights: &Weights, limits: Limits) -> Option<B
     let mut search = Search {
         weights,
         values: weights.piece_values(),
-        deadline: if limits.time_ms.is_finite() {
-            (limits.now)() + limits.time_ms
-        } else {
-            f64::INFINITY
-        },
-        now: limits.now,
-        clock_countdown: 0,
+        max_nodes: u64::MAX,
         root_moves,
         best_root_key: None,
         nodes: 0,
@@ -528,6 +500,9 @@ pub fn choose_move(state: &State, weights: &Weights, limits: Limits) -> Option<B
     };
 
     for depth in 1..=limits.max_depth {
+        if depth == 2 {
+            search.max_nodes = limits.max_nodes;
+        }
         let Ok(score) = search.search(state, depth, f64::NEG_INFINITY, f64::INFINITY, 0) else {
             break;
         };
@@ -574,6 +549,16 @@ mod tests {
             best_move("4k3/8/8/3q4/8/8/8/3RK3 w - - 0 1").unwrap(),
             "d1d5 r base"
         );
+    }
+
+    #[test]
+    fn finishes_the_first_round_with_any_node_limit() {
+        let limits = Limits {
+            max_depth: 64,
+            max_nodes: 1,
+        };
+        let result = choose_move(&State::initial(), &Weights::DEFAULT, limits).unwrap();
+        assert_eq!(result.depth, 1);
     }
 
     #[test]

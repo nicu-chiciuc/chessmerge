@@ -170,9 +170,17 @@ test.describe("Sandbox", () => {
     await expect
       .poll(() => gameStateParam(page))
       .toBe(serializedAfterBlackMove);
+    await expect(square(page, "e7")).toHaveAttribute("data-last-move", "from");
+    await expect(square(page, "e6")).toHaveAttribute("data-last-move", "to");
+
+    // A reload keeps the moves, so Undo and Reset stay available.
+    await page.reload();
+    await expect(square(page, "e6")).toHaveAttribute("data-last-move", "to");
 
     await page.getByRole("button", { name: "Undo" }).click();
     await expect(page.getByText("Black to move")).toBeVisible();
+    await expect(square(page, "e2")).toHaveAttribute("data-last-move", "from");
+    await expect(square(page, "e3")).toHaveAttribute("data-last-move", "to");
     await expect(square(page, "e7")).toHaveAttribute(
       "aria-label",
       /black pawn/i,
@@ -189,6 +197,7 @@ test.describe("Sandbox", () => {
     );
     await expect(page.getByRole("button", { name: "Undo" })).toBeDisabled();
     await expect.poll(() => gameStateParam(page)).toBeNull();
+    await expect(page.locator("[data-last-move]")).toHaveCount(0);
     expect(browserErrors).toEqual([]);
   });
 
@@ -212,6 +221,11 @@ test.describe("Sandbox", () => {
       await page.getByRole("button", { name: "Black", exact: true }).click();
       expect(new URL(page.url()).searchParams.get("computer")).toBe("b");
     }).toPass();
+
+    await page.getByRole("button", { name: "5", exact: true }).click();
+    await expect
+      .poll(() => new URL(page.url()).searchParams.get("level"))
+      .toBe("5");
 
     await square(page, "e2").click();
     await expect(square(page, "e3")).toHaveAttribute("data-legal-move", "true");

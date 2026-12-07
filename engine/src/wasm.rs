@@ -2,17 +2,12 @@
 //!
 //! The caller writes the FEMN text at `input_ptr()` (up to `INPUT_SIZE`
 //! bytes) and the 13 weights, as 64-bit floats in `BotWeights` order, at
-//! `weights_ptr()`. `choose_move(femn_length, time_ms, max_depth)` then
+//! `weights_ptr()`. `choose_move(femn_length, max_nodes, max_depth)` then
 //! writes the move as text at `output_ptr()` and returns its length:
 //! `<from><to>,<piece>,<type>,<promotion>`, for example `e7e8,pn,base,q` or
 //! `e1g1,k,castle,`. It returns 0 when there is no move to play (no legal
 //! move, or a king is missing) and -1 when the engine cannot read the
 //! position. `result_depth()` and `result_score()` describe the last move.
-//!
-//! Time comes from the import `env.now_ms`, which the page backs with
-//! `performance.now`. WebAssembly has no clock of its own; a count of searched
-//! positions would stop the search too, but would take a different time on
-//! each device. The search reads the clock once for 32 positions it expands.
 
 use std::cell::UnsafeCell;
 
@@ -21,15 +16,6 @@ use crate::bot::{self, Limits, Weights};
 
 pub const INPUT_SIZE: usize = 256;
 const OUTPUT_SIZE: usize = 32;
-
-unsafe extern "C" {
-    fn now_ms() -> f64;
-}
-
-fn clock() -> f64 {
-    // SAFETY: the page provides `env.now_ms`, a function without arguments.
-    unsafe { now_ms() }
-}
 
 /// Memory the page reads and writes between calls. WebAssembly runs one
 /// call at a time, so nothing else touches it during a call.
@@ -73,10 +59,10 @@ pub extern "C" fn result_score() -> f64 {
     unsafe { (*RESULT.0.get()).1 }
 }
 
-/// `time_ms` of 0 or less means no time limit; then `max_depth` must limit
-/// the search. `max_depth` of 0 means 64.
+/// `max_nodes` is the number of positions the search may visit; 0 means no
+/// limit, and then `max_depth` must limit the search. `max_depth` of 0 means 64.
 #[unsafe(no_mangle)]
-pub extern "C" fn choose_move(femn_length: u32, time_ms: f64, max_depth: u32) -> i32 {
+pub extern "C" fn choose_move(femn_length: u32, max_nodes: u32, max_depth: u32) -> i32 {
     // SAFETY: see `Shared`.
     let (input, weights, output, result) = unsafe {
         (
@@ -98,12 +84,11 @@ pub extern "C" fn choose_move(femn_length: u32, time_ms: f64, max_depth: u32) ->
 
     let limits = Limits {
         max_depth: if max_depth == 0 { 64 } else { max_depth },
-        time_ms: if time_ms > 0.0 {
-            time_ms
+        max_nodes: if max_nodes == 0 {
+            u64::MAX
         } else {
-            f64::INFINITY
+            u64::from(max_nodes)
         },
-        now: clock,
     };
     let Some(best) = bot::choose_move(&state, &Weights::from_array(*weights), limits) else {
         return 0;
