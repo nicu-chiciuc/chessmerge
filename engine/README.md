@@ -71,11 +71,27 @@ The last two matches used a test build that is not in the repository.
 
 The merge extra gives almost all of the gain, and cells with a pawn and cells without one each give about half of it. A merged cell moves as each of its two pieces, so it reaches more squares than the two pieces apart, and self-play values that at about two thirds of a pawn.
 
-No match was played deeper than 4 moves of look-ahead. The top level in the browser looks about 6 moves ahead.
+The top level in the browser looks about 6 moves ahead. A match of 300 games at that depth, the tuned numbers against the numbers set by hand, gave the tuned numbers 69.7% (209 points), so the gain holds for a deeper bot. A game at 6 moves takes about 100 times as long as a game at 4 moves, so this match is small.
+
+### One number for each pair of merged pieces: tried, not used
+
+A second run on 2026-12-07 replaced `mergeBonus` with 15 numbers, one for each pair of piece kinds from pawn to queen. All 15 started at 67, and the run made 176,130 steps (352,260 games).
+
+| Pair            | Extra | Pair            | Extra | Pair          | Extra |
+| --------------- | ----: | --------------- | ----: | ------------- | ----: |
+| knight + queen  |   102 | knight + knight |    71 | queen + queen |    56 |
+| pawn + queen    |    86 | bishop + bishop |    68 | pawn + rook   |    55 |
+| pawn + bishop   |    76 | bishop + rook   |    68 | rook + queen  |    55 |
+| pawn + knight   |    74 | rook + rook     |    67 | knight + rook |    51 |
+| knight + bishop |    74 | bishop + queen  |    66 | pawn + pawn   |    47 |
+
+The run also moved the other numbers: knight 284, bishop 335, rook 536, queen 923, `pawnAdvance` 28, `minorCenter` 28, `majorCenter` 6, `kingShelter` 14, `doubledPawn` -36, `bishopPair` 39, `rookOpenFile` -4.
+
+In two matches of 6,000 games with 4 moves of look-ahead, against the numbers in `Weights::DEFAULT`, the full set of the second run scored 49.3% (2,960 points), and the numbers of `Weights::DEFAULT` with only the 15 merge numbers changed scored 50.3% (3,020.5 points). The pairs differ in the expected direction, but the bot does not win more games with them, so `Weights::DEFAULT` keeps one `mergeBonus`.
 
 ### The data
 
-The release [`tuning-2026-12-07`](https://github.com/nicu-chiciuc/chessmerge/releases/tag/tuning-2026-12-07) holds the state file of the run (the numbers at every 500 steps), its log, and the output of each match. The run did not save its games.
+The release [`tuning-2026-12-07`](https://github.com/nicu-chiciuc/chessmerge/releases/tag/tuning-2026-12-07) holds the state file of each run (the numbers at every 500 steps), its log, the output of each match, and the code change of the second run as a patch. The runs did not save their games.
 
 ## WebAssembly
 
