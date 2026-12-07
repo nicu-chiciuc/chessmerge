@@ -1,4 +1,9 @@
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import {
+  useHydrated,
+  useNavigate,
+  useRouterState,
+  useSearch,
+} from "@tanstack/react-router";
 import { ChevronDown, Link, RotateCcw, Undo2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
@@ -42,6 +47,58 @@ interface SandboxSession {
   history: { position: GameState; move: Move }[];
 }
 
+/**
+ * The setup and the moves played from it. The page keeps them in the browser's
+ * history entry, so a reload restores Undo and Reset. A link someone else
+ * opens has no entry state and starts from the position in its address.
+ */
+type SavedSandboxSession = { setup: string; moves: Move[] };
+
+declare module "@tanstack/react-router" {
+  interface HistoryState {
+    sandbox?: SavedSandboxSession;
+  }
+}
+
+function saveSession(session: SandboxSession): SavedSandboxSession {
+  return {
+    setup: serializeSandboxPosition(session.setup),
+    moves: session.history.map(({ move }) => move),
+  };
+}
+
+/** Null when the saved moves do not lead to the position in the address. */
+function restoreSession(
+  saved: SavedSandboxSession | undefined,
+  shown: GameState,
+): SandboxSession | null {
+  if (!saved) {
+    return null;
+  }
+
+  try {
+    const setup = parseSandboxPosition(saved.setup);
+    if (setup.kind === "invalid") {
+      return null;
+    }
+
+    const history: SandboxSession["history"] = [];
+    let position = setup.gameState;
+    for (const move of saved.moves) {
+      history.push({ position, move });
+      position = applyMove(position, move);
+    }
+
+    return serializeSandboxPosition(position) ===
+      serializeSandboxPosition(shown)
+      ? { setup: setup.gameState, position, history }
+      : null;
+  } catch {
+    // The entry state came from an older version of the page.
+    return null;
+  }
+}
+
 const defaultPosition = createInitialGameState();
 const computerChoices: { color: PieceColor | undefined; label: string }[] = [
   { color: undefined, label: "Off" },
@@ -63,6 +120,13 @@ export function LocalPracticePage() {
     from: "/practice",
     select: (search) => search.level ?? defaultComputerLevel,
   });
+  // The server renders this page without the browser's history entry. The
+  // saved session is read after hydration, and the key then starts the
+  // session view again with it.
+  const isHydrated = useHydrated();
+  const savedSession = useRouterState({
+    select: (state) => state.location.state.sandbox,
+  });
   const parsedPosition = useMemo<SandboxPositionResult>(
     () =>
       serializedPosition
@@ -81,9 +145,11 @@ export function LocalPracticePage() {
 
   return (
     <SandboxSessionView
+      key={isHydrated ? "browser" : "server"}
       computer={computer}
       level={level}
       initialSetup={setup}
+      savedSession={isHydrated ? savedSession : undefined}
       invalidLinkMessage={invalidLinkMessage}
     />
   );
@@ -93,20 +159,26 @@ function SandboxSessionView({
   computer,
   level,
   initialSetup,
+  savedSession,
   invalidLinkMessage,
 }: {
   /** The color the computer plays, or undefined when people play both sides. */
   computer: PieceColor | undefined;
   level: ComputerLevel;
   initialSetup: GameState;
+  /** Read once, when the page opens. */
+  savedSession: SavedSandboxSession | undefined;
   invalidLinkMessage: string | null;
 }) {
   const navigate = useNavigate({ from: "/practice" });
-  const [session, setSession] = useState<SandboxSession>(() => ({
-    setup: initialSetup,
-    position: initialSetup,
-    history: [],
-  }));
+  const [session, setSession] = useState<SandboxSession>(
+    () =>
+      restoreSession(savedSession, initialSetup) ?? {
+        setup: initialSetup,
+        position: initialSetup,
+        history: [],
+      },
+  );
   const [selectedSquare, setSelectedSquare] = useState<Position | null>(null);
   const [selectedPieceMode, setSelectedPieceMode] =
     useState<PieceSelectionMode>("both");
@@ -176,6 +248,10 @@ function SandboxSessionView({
           ? undefined
           : serializeSandboxPosition(nextSession.position),
       }),
+      state: (previous) => ({
+        ...previous,
+        sandbox: saveSession(nextSession),
+      }),
     });
   }
 
@@ -223,6 +299,7 @@ function SandboxSessionView({
       replace: true,
       resetScroll: false,
       search: (previous) => ({ ...previous, computer: color }),
+      state: (previous) => previous,
     });
   }
 
@@ -234,6 +311,7 @@ function SandboxSessionView({
         ...previous,
         level: nextLevel === defaultComputerLevel ? undefined : nextLevel,
       }),
+      state: (previous) => previous,
     });
   }
 

@@ -173,6 +173,10 @@ test.describe("Sandbox", () => {
     await expect(square(page, "e7")).toHaveAttribute("data-last-move", "from");
     await expect(square(page, "e6")).toHaveAttribute("data-last-move", "to");
 
+    // A reload keeps the moves, so Undo and Reset stay available.
+    await page.reload();
+    await expect(square(page, "e6")).toHaveAttribute("data-last-move", "to");
+
     await page.getByRole("button", { name: "Undo" }).click();
     await expect(page.getByText("Black to move")).toBeVisible();
     await expect(square(page, "e2")).toHaveAttribute("data-last-move", "from");
