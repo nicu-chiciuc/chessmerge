@@ -15,10 +15,12 @@ serde_json = { version = "1", features = ["float_roundtrip"] }
 opt-level = 3
 lto = true
 codegen-units = 1
-panic = "abort"
 
-# The WebAssembly build: `cargo build --profile wasm --target wasm32-unknown-unknown --lib`.
+# The WebAssembly build: `node scripts/build-engine.ts`. Only this profile
+# aborts on a panic. In `release`, tests need to unwind, and a second build of
+# the library with another panic setting would write over the first one.
 [profile.wasm]
 inherits = "release"
 opt-level = "s"
 strip = true
+panic = "abort"
