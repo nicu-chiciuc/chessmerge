@@ -512,6 +512,7 @@ function SandboxSessionView({
           <ChessBoard
             gameState={session.position}
             lastMove={session.history[session.history.length - 1]?.move}
+            moveNumber={session.history.length}
             selectedSquare={selectedSquare}
             validMoves={validMoves.map((move) => move.to)}
             onSquareClick={handleSquareClick}

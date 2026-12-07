@@ -41,6 +41,7 @@ const lastMoveValidator = v.union(
   v.object({
     from: v.object({ row: v.number(), col: v.number() }),
     to: v.object({ row: v.number(), col: v.number() }),
+    piece: v.string(),
   }),
   v.null(),
 );
@@ -241,17 +242,19 @@ function parsePosition(value: unknown): Position {
 function parseLastMove(moveHistory: string[]): {
   from: Position;
   to: Position;
+  piece: string;
 } | null {
   const serializedMove = moveHistory.at(-1);
   if (!serializedMove) return null;
 
   try {
     const value: unknown = JSON.parse(serializedMove);
-    if (!isRecord(value)) return null;
+    if (!isRecord(value) || typeof value.piece !== "string") return null;
 
     return {
       from: parsePosition(value.from),
       to: parsePosition(value.to),
+      piece: value.piece,
     };
   } catch {
     return null;
