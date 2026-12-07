@@ -21,7 +21,11 @@ import type {
   Position,
 } from "../../lib/chessmerge";
 import { ChessBoard } from "./ChessBoard";
-import { computerLevels, defaultComputerLevel } from "./computerLevel";
+import {
+  computerLevels,
+  defaultComputerLevel,
+  minimumComputerWaitMs,
+} from "./computerLevel";
 import type { ComputerLevel, ComputerRequest } from "./computerLevel";
 import {
   formatSandboxPosition,
@@ -278,16 +282,27 @@ function SandboxSessionView({
     const worker = new Worker(new URL("./botWorker.ts", import.meta.url), {
       type: "module",
     });
+    const startedAt = performance.now();
+    let moveTimer: ReturnType<typeof setTimeout> | undefined;
     worker.onmessage = (event: MessageEvent<Move | null>) => {
-      if (event.data) {
-        commitMove(event.data);
+      const move = event.data;
+      if (move) {
+        // An instant answer reads as part of the person's own move.
+        const elapsed = performance.now() - startedAt;
+        moveTimer = setTimeout(
+          () => commitMove(move),
+          Math.max(0, minimumComputerWaitMs - elapsed),
+        );
       }
     };
     worker.postMessage({
       gameState: session.position,
       level,
     } satisfies ComputerRequest);
-    return () => worker.terminate();
+    return () => {
+      worker.terminate();
+      clearTimeout(moveTimer);
+    };
     // commitMove only reads `session`, so this render's copy is current for as
     // long as this effect runs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
