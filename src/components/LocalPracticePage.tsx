@@ -529,7 +529,7 @@ function SandboxSessionView({
       </div>
 
       <div className="min-w-0 space-y-4 lg:col-start-2 lg:row-start-2">
-        <aside className="rounded-xl border border-t-4 border-t-primary bg-card p-4 shadow-sm">
+        <aside className="rounded-xl border bg-card p-4 shadow-sm">
           {invalidLinkMessage && (
             <p
               className="mb-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive"
