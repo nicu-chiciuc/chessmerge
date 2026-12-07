@@ -38,7 +38,8 @@ type TextEditorState =
 interface SandboxSession {
   setup: GameState;
   position: GameState;
-  history: GameState[];
+  /** Each move played, with the position it was played from. */
+  history: { position: GameState; move: Move }[];
 }
 
 const defaultPosition = createInitialGameState();
@@ -182,7 +183,7 @@ function SandboxSessionView({
     showSession({
       ...session,
       position: applyMove(session.position, move),
-      history: [...session.history, session.position],
+      history: [...session.history, { position: session.position, move }],
     });
     setBoardEditor(syncedTextEditor);
     setPositionEditor(syncedTextEditor);
@@ -277,19 +278,19 @@ function SandboxSessionView({
     // Against the computer, undo goes back to the previous position where it
     // is your turn, so the computer does not answer again at once.
     let history = session.history;
-    let previousPosition = history[history.length - 1];
-    if (previousPosition?.options.turn === computer && history.length > 1) {
+    let previous = history[history.length - 1];
+    if (previous?.position.options.turn === computer && history.length > 1) {
       history = history.slice(0, -1);
-      previousPosition = history[history.length - 1];
+      previous = history[history.length - 1];
     }
 
-    if (!previousPosition) {
+    if (!previous) {
       return;
     }
 
     showSession({
       ...session,
-      position: previousPosition,
+      position: previous.position,
       history: history.slice(0, -1),
     });
     setBoardEditor(syncedTextEditor);
@@ -417,6 +418,7 @@ function SandboxSessionView({
         <div className="mx-auto min-w-0 w-full max-w-3xl">
           <ChessBoard
             gameState={session.position}
+            lastMove={session.history[session.history.length - 1]?.move}
             selectedSquare={selectedSquare}
             validMoves={validMoves.map((move) => move.to)}
             onSquareClick={handleSquareClick}

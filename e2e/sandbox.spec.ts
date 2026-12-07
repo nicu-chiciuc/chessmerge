@@ -170,9 +170,13 @@ test.describe("Sandbox", () => {
     await expect
       .poll(() => gameStateParam(page))
       .toBe(serializedAfterBlackMove);
+    await expect(square(page, "e7")).toHaveAttribute("data-last-move", "from");
+    await expect(square(page, "e6")).toHaveAttribute("data-last-move", "to");
 
     await page.getByRole("button", { name: "Undo" }).click();
     await expect(page.getByText("Black to move")).toBeVisible();
+    await expect(square(page, "e2")).toHaveAttribute("data-last-move", "from");
+    await expect(square(page, "e3")).toHaveAttribute("data-last-move", "to");
     await expect(square(page, "e7")).toHaveAttribute(
       "aria-label",
       /black pawn/i,
@@ -189,6 +193,7 @@ test.describe("Sandbox", () => {
     );
     await expect(page.getByRole("button", { name: "Undo" })).toBeDisabled();
     await expect.poll(() => gameStateParam(page)).toBeNull();
+    await expect(page.locator("[data-last-move]")).toHaveCount(0);
     expect(browserErrors).toEqual([]);
   });
 
