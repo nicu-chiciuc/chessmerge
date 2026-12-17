@@ -1,12 +1,12 @@
 import { defineConfig, devices } from "@playwright/test";
 import { config as loadEnvFile } from "dotenv";
 
-// The suite runs against the development deployment's site, after `pnpm run deploy:dev`.
+// The suite runs against a deployed site, such as the preview of a pull request.
 loadEnvFile({ path: ".env.local" });
 const baseURL = process.env.VITE_CONVEX_SITE_URL;
 if (!baseURL) {
   throw new Error(
-    "The suite needs VITE_CONVEX_SITE_URL from .env.local; run npx convex dev once.",
+    "The suite needs VITE_CONVEX_SITE_URL, the address of a deployed site, in the environment or in .env.local.",
   );
 }
 
