@@ -1,24 +1,63 @@
 import { v, type Infer } from "convex/values";
 
 import { ACCOUNT_DELETION_CONFIRMATION } from "../lib/accountDeletion";
-import { internal } from "./_generated/api";
+import { components, internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import {
   internalMutation,
   mutation,
   type MutationCtx,
 } from "./_generated/server";
+import { deleteCodes } from "./authEmails";
 import { isDeletedUser, requireActiveUser } from "./authUser";
-import { usernameKey, validateUsername } from "./publicPlayers";
+import {
+  createGuestName,
+  findUserByName,
+  usernameKey,
+  validateUsername,
+} from "./publicPlayers";
 
-const SESSION_BATCH = 8;
-const SESSION_CHILD_BATCH = 32;
 const GAME_BATCH = 48;
 const updateNameResult = v.union(
   v.object({ status: v.literal("updated"), name: v.string() }),
   v.object({ status: v.literal("taken") }),
 );
 type UpdateNameResult = Infer<typeof updateNameResult>;
+
+/** The user of a new guest session. Convex Auth calls it. */
+export const createGuest = internalMutation({
+  args: {
+    method: v.object({ name: v.literal("anonymous"), profile: v.object({}) }),
+  },
+  returns: v.id("users"),
+  handler: async (ctx): Promise<Id<"users">> => {
+    const name = createGuestName();
+    if ((await findUserByName(ctx, name)) !== null) {
+      throw new Error("Username already taken");
+    }
+    return await ctx.db.insert("users", {
+      isAnonymous: true,
+      name,
+      usernameKey: usernameKey(name),
+    });
+  },
+});
+
+/**
+ * The user of a new sign-up. Convex Auth calls it before the email is
+ * verified, so it claims no name: `completeSignUp` sets the name and email.
+ */
+export const createMember = internalMutation({
+  args: {
+    method: v.object({
+      name: v.literal("emailPassword"),
+      profile: v.object({}),
+    }),
+  },
+  returns: v.id("users"),
+  handler: async (ctx): Promise<Id<"users">> =>
+    await ctx.db.insert("users", {}),
+});
 
 export const updateName = mutation({
   args: { name: v.string() },
@@ -46,42 +85,29 @@ export const deleteAccount = mutation({
   returns: v.null(),
   handler: async (ctx) => {
     const user = await requireActiveUser(ctx);
-    const accounts = await ctx.db
-      .query("authAccounts")
-      .withIndex("userIdAndProvider", (query) => query.eq("userId", user._id))
-      .collect();
-    const authIdentifiers: Array<string | undefined> = [user.email, user.phone];
-
-    for (const account of accounts) {
-      const verificationCodes = await ctx.db
-        .query("authVerificationCodes")
-        .withIndex("accountId", (query) => query.eq("accountId", account._id))
-        .collect();
-      for (const code of verificationCodes) {
-        authIdentifiers.push(code.emailVerified, code.phoneVerified);
-        await ctx.db.delete(code._id);
-      }
-      authIdentifiers.push(
-        account._id,
-        account.providerAccountId,
-        account.emailVerified,
-        account.phoneVerified,
+    const userId = user._id;
+    await ctx.runMutation(components.authEmail.verifiedEmails.deleteUser, {
+      userId,
+    });
+    if (!user.isAnonymous) {
+      // The password component cannot delete a password. A random one erases
+      // the hash of the player's own.
+      await ctx.runMutation(
+        components.authPassword.public._internal_dangerous_setPassword,
+        {
+          userId,
+          password: `${crypto.randomUUID()}${crypto.randomUUID()}`,
+          minimumLength: 10,
+        },
       );
-      await ctx.db.delete(account._id);
     }
-
-    const identifiers = new Set(
-      authIdentifiers.filter(
-        (identifier): identifier is string => identifier !== undefined,
-      ),
-    );
-    for (const identifier of identifiers) {
-      const rateLimits = await ctx.db
-        .query("authRateLimits")
-        .withIndex("identifier", (query) => query.eq("identifier", identifier))
-        .collect();
-      for (const rateLimit of rateLimits) await ctx.db.delete(rateLimit._id);
-    }
+    if (user.email) await deleteCodes(ctx, user.email);
+    const sessions = await ctx.runQuery(components.auth.public.listSessions, {
+      userId,
+    });
+    await ctx.runMutation(components.auth.public.revokeSessions, {
+      sessionIds: sessions.map(({ sessionId }) => sessionId),
+    });
 
     const waitingChallenges = await ctx.db
       .query("challenges")
@@ -112,10 +138,7 @@ export const cleanupDeletedAccount = internalMutation({
     const user = await ctx.db.get(args.userId);
     if (!user || !isDeletedUser(user)) return null;
 
-    const sessionsNeedMore = await deleteSessionBatch(ctx, args.userId);
-    const gamesNeedMore = await settleGameBatch(ctx, args.userId);
-
-    if (sessionsNeedMore || gamesNeedMore) {
+    if (await settleGameBatch(ctx, args.userId)) {
       await ctx.scheduler.runAfter(
         0,
         internal.accounts.cleanupDeletedAccount,
@@ -125,43 +148,6 @@ export const cleanupDeletedAccount = internalMutation({
     return null;
   },
 });
-
-async function deleteSessionBatch(
-  ctx: MutationCtx,
-  userId: Id<"users">,
-): Promise<boolean> {
-  const sessions = await ctx.db
-    .query("authSessions")
-    .withIndex("userId", (query) => query.eq("userId", userId))
-    .take(SESSION_BATCH);
-  let retainedSession = false;
-
-  for (const session of sessions) {
-    const [refreshTokens, verifiers] = await Promise.all([
-      ctx.db
-        .query("authRefreshTokens")
-        .withIndex("sessionId", (query) => query.eq("sessionId", session._id))
-        .take(SESSION_CHILD_BATCH),
-      ctx.db
-        .query("authVerifiers")
-        .withIndex("sessionId", (query) => query.eq("sessionId", session._id))
-        .take(SESSION_CHILD_BATCH),
-    ]);
-    for (const token of refreshTokens) await ctx.db.delete(token._id);
-    for (const verifier of verifiers) await ctx.db.delete(verifier._id);
-
-    if (
-      refreshTokens.length === SESSION_CHILD_BATCH ||
-      verifiers.length === SESSION_CHILD_BATCH
-    ) {
-      retainedSession = true;
-    } else {
-      await ctx.db.delete(session._id);
-    }
-  }
-
-  return retainedSession || sessions.length === SESSION_BATCH;
-}
 
 async function settleGameBatch(
   ctx: MutationCtx,

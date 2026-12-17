@@ -1,12 +1,8 @@
-import { convexTest, type TestConvex } from "convex-test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "../convex/_generated/api";
-import schema from "../convex/schema";
 import { createInitialGameState } from "../lib/chessmerge";
+import { about, createBackend, signInAs, type ChessMergeTest } from "./backend";
 
-type ChessMergeTest = TestConvex<typeof schema>;
-
-const modules = import.meta.glob("../convex/**/*.*s");
 const START_TIME = new Date("2026-08-23T00:00:00.000Z");
 const CHALLENGE_EXPIRY_MS = 24 * 60 * 60 * 1_000;
 const CREATION_COOLDOWN_MS = 30 * 1_000;
@@ -23,14 +19,14 @@ afterEach(() => {
 
 describe("shareable challenges", () => {
   it("requires authentication for challenge mutations", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
 
     await expect(
       t.mutation(api.challenges.createChallenge, {}),
     ).rejects.toThrow("Not authenticated");
 
     const creatorId = await insertUser(t, "creator@example.com");
-    const creator = t.withIdentity({ subject: creatorId });
+    const creator = await signInAs(t, creatorId);
     const { challengeId } = await creator.mutation(
       api.challenges.createChallenge,
       {},
@@ -45,9 +41,9 @@ describe("shareable challenges", () => {
   });
 
   it("returns the existing unexpired waiting challenge on duplicate create", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
     const creatorId = await insertUser(t, "creator@example.com");
-    const creator = t.withIdentity({ subject: creatorId });
+    const creator = await signInAs(t, creatorId);
 
     const first = await creator.mutation(api.challenges.createChallenge, {});
     const duplicate = await creator.mutation(
@@ -69,9 +65,9 @@ describe("shareable challenges", () => {
   });
 
   it("enforces a 30-second creation cooldown from the latest challenge", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
     const creatorId = await insertUser(t, "creator@example.com");
-    const creator = t.withIdentity({ subject: creatorId });
+    const creator = await signInAs(t, creatorId);
 
     const first = await creator.mutation(api.challenges.createChallenge, {});
     await creator.mutation(api.challenges.cancelChallenge, {
@@ -100,11 +96,11 @@ describe("shareable challenges", () => {
   });
 
   it("returns only the safe pre-join DTO", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
     const creatorId = await insertUser(t, "creator@example.com");
     const guestId = await insertUser(t, "guest@example.com");
-    const creator = t.withIdentity({ subject: creatorId });
-    const guest = t.withIdentity({ subject: guestId });
+    const creator = await signInAs(t, creatorId);
+    const guest = await signInAs(t, guestId);
 
     const challenge = await creator.mutation(
       api.challenges.createChallenge,
@@ -144,7 +140,7 @@ describe("shareable challenges", () => {
   });
 
   it("returns null for a malformed public challenge id", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
 
     await expect(
       t.query(api.challenges.getChallenge, {
@@ -154,9 +150,9 @@ describe("shareable challenges", () => {
   });
 
   it("rejects the creator from claiming the guest seat", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
     const creatorId = await insertUser(t, "creator@example.com");
-    const creator = t.withIdentity({ subject: creatorId });
+    const creator = await signInAs(t, creatorId);
     const { challengeId } = await creator.mutation(
       api.challenges.createChallenge,
       {},
@@ -172,11 +168,11 @@ describe("shareable challenges", () => {
   });
 
   it("returns the existing game when the same guest joins twice", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
     const creatorId = await insertUser(t, "creator@example.com");
     const guestId = await insertUser(t, "guest@example.com");
-    const creator = t.withIdentity({ subject: creatorId });
-    const guest = t.withIdentity({ subject: guestId });
+    const creator = await signInAs(t, creatorId);
+    const guest = await signInAs(t, guestId);
     const challenge = await creator.mutation(
       api.challenges.createChallenge,
       {},
@@ -201,7 +197,7 @@ describe("shareable challenges", () => {
         status: "active",
         gameState: JSON.stringify(createInitialGameState()),
         moveHistory: [],
-        lastMoveAt: START_TIME.getTime(),
+        lastMoveAt: about(START_TIME.getTime()),
       });
 
       expect(await ctx.db.get(challenge.challengeId)).toEqual({
@@ -223,13 +219,13 @@ describe("shareable challenges", () => {
   });
 
   it("returns a joined game's public route to every viewer", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
     const creatorId = await insertUser(t, "creator@example.com");
     const opponentId = await insertUser(t, "opponent@example.com");
     const unrelatedId = await insertUser(t, "unrelated@example.com");
-    const creator = t.withIdentity({ subject: creatorId });
-    const opponent = t.withIdentity({ subject: opponentId });
-    const unrelated = t.withIdentity({ subject: unrelatedId });
+    const creator = await signInAs(t, creatorId);
+    const opponent = await signInAs(t, opponentId);
+    const unrelated = await signInAs(t, unrelatedId);
     const challenge = await creator.mutation(
       api.challenges.createChallenge,
       {},
@@ -270,13 +266,13 @@ describe("shareable challenges", () => {
   });
 
   it("merges both player indexes and lists only resumable untimed games", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
     const creatorId = await insertUser(t, "creator@example.com");
     const opponentId = await insertUser(t, "opponent@example.com");
     const unrelatedId = await insertUser(t, "unrelated@example.com");
-    const creator = t.withIdentity({ subject: creatorId });
-    const opponent = t.withIdentity({ subject: opponentId });
-    const unrelated = t.withIdentity({ subject: unrelatedId });
+    const creator = await signInAs(t, creatorId);
+    const opponent = await signInAs(t, opponentId);
+    const unrelated = await signInAs(t, unrelatedId);
     const challenge = await creator.mutation(
       api.challenges.createChallenge,
       {},
@@ -350,13 +346,13 @@ describe("shareable challenges", () => {
   });
 
   it("lets only one of two racing guests claim the seat", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
     const creatorId = await insertUser(t, "creator@example.com");
     const firstGuestId = await insertUser(t, "first-guest@example.com");
     const secondGuestId = await insertUser(t, "second-guest@example.com");
-    const creator = t.withIdentity({ subject: creatorId });
-    const firstGuest = t.withIdentity({ subject: firstGuestId });
-    const secondGuest = t.withIdentity({ subject: secondGuestId });
+    const creator = await signInAs(t, creatorId);
+    const firstGuest = await signInAs(t, firstGuestId);
+    const secondGuest = await signInAs(t, secondGuestId);
     const { challengeId } = await creator.mutation(
       api.challenges.createChallenge,
       {},
@@ -381,11 +377,11 @@ describe("shareable challenges", () => {
   });
 
   it("settles a racing cancel and join without an orphan game", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
     const creatorId = await insertUser(t, "creator@example.com");
     const guestId = await insertUser(t, "guest@example.com");
-    const creator = t.withIdentity({ subject: creatorId });
-    const guest = t.withIdentity({ subject: guestId });
+    const creator = await signInAs(t, creatorId);
+    const guest = await signInAs(t, guestId);
     const { challengeId } = await creator.mutation(
       api.challenges.createChallenge,
       {},
@@ -419,14 +415,14 @@ describe("shareable challenges", () => {
   });
 
   it("rejects an expired link and lets creation mark it expired", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
     const creatorId = await insertUser(t, "creator@example.com");
     const guestId = await insertUser(t, "guest@example.com");
-    const creator = t.withIdentity({ subject: creatorId });
-    const guest = t.withIdentity({ subject: guestId });
+    const creator = await signInAs(t, creatorId);
+    const guest = await signInAs(t, guestId);
     const first = await creator.mutation(api.challenges.createChallenge, {});
 
-    vi.advanceTimersByTime(CHALLENGE_EXPIRY_MS);
+    vi.setSystemTime(first.expiresAt);
     await expect(
       guest.mutation(api.challenges.joinChallenge, {
         challengeId: first.challengeId,
@@ -454,11 +450,11 @@ describe("shareable challenges", () => {
   });
 
   it("allows only the creator to cancel and makes cancellation idempotent", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
     const creatorId = await insertUser(t, "creator@example.com");
     const guestId = await insertUser(t, "guest@example.com");
-    const creator = t.withIdentity({ subject: creatorId });
-    const guest = t.withIdentity({ subject: guestId });
+    const creator = await signInAs(t, creatorId);
+    const guest = await signInAs(t, guestId);
     const { challengeId } = await creator.mutation(
       api.challenges.createChallenge,
       {},
@@ -478,7 +474,7 @@ describe("shareable challenges", () => {
       creator.query(api.challenges.getChallenge, { challengeId }),
     ).resolves.toEqual({
       status: "canceled",
-      expiresAt: START_TIME.getTime() + CHALLENGE_EXPIRY_MS,
+      expiresAt: about(START_TIME.getTime() + CHALLENGE_EXPIRY_MS),
       viewerRole: "creator",
       creator: CREATOR_PLAYER,
     });

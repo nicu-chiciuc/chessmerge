@@ -1,15 +1,17 @@
-import { convexTest, type TestConvex } from "convex-test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { api } from "../convex/_generated/api";
+import { api, components } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
-import schema from "../convex/schema";
 import { ACCOUNT_DELETION_CONFIRMATION } from "../lib/accountDeletion";
 import { createInitialGameState } from "../lib/chessmerge";
+import {
+  about,
+  addVerifiedEmail,
+  createBackend,
+  signInAs,
+  type ChessMergeTest,
+} from "./backend";
 
-type ChessMergeTest = TestConvex<typeof schema>;
-
-const modules = import.meta.glob("../convex/**/*.*s");
 const START_TIME = new Date("2026-08-24T12:00:00.000Z");
 
 beforeEach(() => {
@@ -23,10 +25,20 @@ afterEach(() => {
 
 describe("account deletion", () => {
   it("scrubs identity data while preserving and settling games", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
     const seeded = await seedAccount(t);
-    const player = t.withIdentity({ subject: seeded.userId });
-    const opponent = t.withIdentity({ subject: seeded.opponentId });
+    await addVerifiedEmail(t, seeded.userId, "delete-me@example.com");
+    await t.mutation(
+      components.authPassword.public._internal_dangerous_setPassword,
+      {
+        userId: seeded.userId,
+        password: "a-players-password",
+        minimumLength: 10,
+      },
+    );
+    const player = await signInAs(t, seeded.userId);
+    const otherDevice = await signInAs(t, seeded.userId);
+    const opponent = await signInAs(t, seeded.opponentId);
 
     await player.mutation(api.accounts.deleteAccount, {
       confirmation: ACCOUNT_DELETION_CONFIRMATION,
@@ -37,11 +49,9 @@ describe("account deletion", () => {
       expect(deletedUser).toEqual({
         _id: seeded.userId,
         _creationTime: expect.any(Number),
-        deletedAt: START_TIME.getTime(),
+        deletedAt: about(START_TIME.getTime()),
       });
-      expect(await ctx.db.query("authAccounts").take(1)).toEqual([]);
-      expect(await ctx.db.query("authVerificationCodes").take(1)).toEqual([]);
-      expect(await ctx.db.query("authRateLimits").take(1)).toEqual([]);
+      expect(await ctx.db.query("authEmailCodes").take(1)).toEqual([]);
       expect(await ctx.db.query("emailSubscribers").take(1)).toMatchObject([
         {
           email: "delete-me@example.com",
@@ -62,9 +72,22 @@ describe("account deletion", () => {
       });
     });
 
+    for (const session of [player, otherDevice]) {
+      await expect(
+        session.mutation(api.challenges.createChallenge, {}),
+      ).rejects.toThrow("Not authenticated");
+    }
     await expect(
-      player.mutation(api.challenges.createChallenge, {}),
-    ).rejects.toThrow("Not authenticated");
+      t.query(components.authEmail.verifiedEmails.getPrimaryEmail, {
+        userId: seeded.userId,
+      }),
+    ).resolves.toBeNull();
+    await expect(
+      t.mutation(components.authPassword.public.verifyPassword, {
+        userId: seeded.userId,
+        password: "a-players-password",
+      }),
+    ).resolves.toMatchObject({ success: false });
     await expect(
       opponent.mutation(api.gameLogic.requestRematch, {
         gameId: seeded.completedGameId,
@@ -79,10 +102,6 @@ describe("account deletion", () => {
     await t.finishAllScheduledFunctions(vi.runAllTimers);
 
     await t.run(async (ctx) => {
-      expect(await ctx.db.query("authSessions").take(1)).toEqual([]);
-      expect(await ctx.db.query("authRefreshTokens").take(1)).toEqual([]);
-      expect(await ctx.db.query("authVerifiers").take(1)).toEqual([]);
-
       const activeGame = await ctx.db.get(seeded.activeGameId);
       expect(activeGame).toMatchObject({
         status: "completed",
@@ -117,7 +136,7 @@ describe("account deletion", () => {
   });
 
   it("finishes account cleanup across bounded scheduled batches", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
     const userId = await t.run(async (ctx) => {
       const deletingUserId = await ctx.db.insert("users", {
         name: "BatchPlayer",
@@ -125,37 +144,11 @@ describe("account deletion", () => {
         email: "batch@example.com",
       });
       const opponentId = await ctx.db.insert("users", { name: "Opponent" });
-      const sessionId = await ctx.db.insert("authSessions", {
-        userId: deletingUserId,
-        expirationTime: START_TIME.getTime() + 60_000,
-      });
       for (let index = 0; index < 10; index += 1) {
-        const accountId = await ctx.db.insert("authAccounts", {
-          userId: deletingUserId,
-          provider: `provider-${index}`,
-          providerAccountId: `batch-${index}@example.com`,
-        });
-        await ctx.db.insert("authVerificationCodes", {
-          accountId,
-          provider: `provider-${index}`,
-          code: `code-${index}`,
-          expirationTime: START_TIME.getTime() + index,
-        });
-        await ctx.db.insert("authRateLimits", {
-          identifier: accountId,
-          lastAttemptTime: START_TIME.getTime(),
-          attemptsLeft: 1,
-        });
         await ctx.db.insert("challenges", {
           creatorId: deletingUserId,
           status: "waiting",
           expiresAt: START_TIME.getTime() + index,
-        });
-      }
-      for (let index = 0; index < 33; index += 1) {
-        await ctx.db.insert("authRefreshTokens", {
-          sessionId,
-          expirationTime: START_TIME.getTime() + index + 1,
         });
       }
       for (let index = 0; index < 49; index += 1) {
@@ -171,15 +164,12 @@ describe("account deletion", () => {
       return deletingUserId;
     });
 
-    await t
-      .withIdentity({ subject: userId })
-      .mutation(api.accounts.deleteAccount, {
-        confirmation: ACCOUNT_DELETION_CONFIRMATION,
-      });
+    await (
+      await signInAs(t, userId)
+    ).mutation(api.accounts.deleteAccount, {
+      confirmation: ACCOUNT_DELETION_CONFIRMATION,
+    });
     await t.run(async (ctx) => {
-      expect(await ctx.db.query("authAccounts").take(1)).toEqual([]);
-      expect(await ctx.db.query("authVerificationCodes").take(1)).toEqual([]);
-      expect(await ctx.db.query("authRateLimits").take(1)).toEqual([]);
       const waitingChallenge = await ctx.db
         .query("challenges")
         .withIndex("by_creatorId_and_status", (query) =>
@@ -191,8 +181,6 @@ describe("account deletion", () => {
     await t.finishAllScheduledFunctions(vi.runAllTimers);
 
     await t.run(async (ctx) => {
-      expect(await ctx.db.query("authSessions").take(1)).toEqual([]);
-      expect(await ctx.db.query("authRefreshTokens").take(1)).toEqual([]);
       const remainingActiveGames = await ctx.db
         .query("games")
         .withIndex("by_white_player_and_status", (query) =>
@@ -220,40 +208,13 @@ async function seedAccount(t: ChessMergeTest) {
       usernameKey: "opponent",
       email: "opponent@example.com",
     });
-    const accountId = await ctx.db.insert("authAccounts", {
-      userId,
-      provider: "password",
-      providerAccountId: "delete-me@example.com",
-      secret: "password-hash",
-    });
-    await ctx.db.insert("authVerificationCodes", {
-      accountId,
-      provider: "password",
-      code: "hashed-code",
-      expirationTime: START_TIME.getTime() + 60_000,
-      emailVerified: "delete-me@example.com",
-    });
-    const sessionId = await ctx.db.insert("authSessions", {
-      userId,
-      expirationTime: START_TIME.getTime() + 60_000,
-    });
-    await ctx.db.insert("authRefreshTokens", {
-      sessionId,
-      expirationTime: START_TIME.getTime() + 60_000,
-    });
-    await ctx.db.insert("authVerifiers", {
-      sessionId,
-      signature: "oauth-verifier",
-    });
-    await ctx.db.insert("authRateLimits", {
-      identifier: "delete-me@example.com",
-      lastAttemptTime: START_TIME.getTime(),
-      attemptsLeft: 1,
-    });
-    await ctx.db.insert("authRateLimits", {
-      identifier: accountId,
-      lastAttemptTime: START_TIME.getTime(),
-      attemptsLeft: 1,
+    await ctx.db.insert("authEmailCodes", {
+      email: "delete-me@example.com",
+      purpose: "recovery",
+      code: "12345678",
+      linkCode: "link-code",
+      attemptsLeft: 5,
+      expiresAt: START_TIME.getTime() + 60_000,
     });
     await ctx.db.insert("emailSubscribers", {
       email: "delete-me@example.com",

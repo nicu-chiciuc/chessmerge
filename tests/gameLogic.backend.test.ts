@@ -1,18 +1,14 @@
-import { convexTest, type TestConvex } from "convex-test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api, internal } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
-import schema from "../convex/schema";
 import {
   createEmptyGameState,
   createInitialGameState,
   type Move,
   type Position,
 } from "../lib/chessmerge";
+import { about, createBackend, signInAs, type ChessMergeTest } from "./backend";
 
-type ChessMergeTest = TestConvex<typeof schema>;
-
-const modules = import.meta.glob("../convex/**/*.*s");
 const START_TIME = new Date("2026-08-23T00:00:00.000Z");
 
 beforeEach(() => {
@@ -26,9 +22,9 @@ afterEach(() => {
 
 describe("public game lookup", () => {
   it("returns null for a malformed game id", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
     const userId = await insertUser(t, "player@example.com");
-    const player = t.withIdentity({ subject: userId });
+    const player = await signInAs(t, userId);
 
     await expect(
       player.query(api.gameLogic.getGame, { gameId: "not-a-convex-id" }),
@@ -36,10 +32,10 @@ describe("public game lookup", () => {
   });
 
   it("returns a read-only DTO publicly and identifies participants", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
     const { white, black, gameId } = await createActiveGame(t);
     const unrelatedId = await insertUser(t, "unrelated@example.com");
-    const unrelated = t.withIdentity({ subject: unrelatedId });
+    const unrelated = await signInAs(t, unrelatedId);
 
     const spectatorGame = {
       _id: gameId,
@@ -48,7 +44,7 @@ describe("public game lookup", () => {
       gameState: JSON.stringify(createInitialGameState()),
       moveCount: 0,
       lastMove: null,
-      lastMoveAt: START_TIME.getTime(),
+      lastMoveAt: about(START_TIME.getTime()),
       players: {
         white: { name: "white", isGuest: false },
         black: { name: "black", isGuest: false },
@@ -70,7 +66,7 @@ describe("public game lookup", () => {
       gameState: JSON.stringify(createInitialGameState()),
       moveCount: 0,
       lastMove: null,
-      lastMoveAt: START_TIME.getTime(),
+      lastMoveAt: about(START_TIME.getTime()),
       players: spectatorGame.players,
       rematch: null,
     });
@@ -83,7 +79,7 @@ describe("public game lookup", () => {
       gameState: JSON.stringify(createInitialGameState()),
       moveCount: 0,
       lastMove: null,
-      lastMoveAt: START_TIME.getTime(),
+      lastMoveAt: about(START_TIME.getTime()),
       players: spectatorGame.players,
       rematch: null,
     });
@@ -104,7 +100,7 @@ describe("public game lookup", () => {
       gameState: JSON.stringify(createInitialGameState()),
       moveCount: 0,
       lastMove: null,
-      lastMoveAt: START_TIME.getTime(),
+      lastMoveAt: about(START_TIME.getTime()),
       winner: "w",
       gameEndReason: "checkmate",
       players: spectatorGame.players,
@@ -119,7 +115,7 @@ describe("public game lookup", () => {
   });
 
   it("returns the persisted last move to players and spectators through completion", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
     const { white, black, gameId } = await createActiveGame(t);
     const lastMove = {
       from: { row: 6, col: 4 },
@@ -146,7 +142,7 @@ describe("public game lookup", () => {
   });
 
   it("omits a malformed legacy last move without hiding the game", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
     const { gameId } = await createActiveGame(t);
 
     await t.run(async (ctx) => {
@@ -170,10 +166,10 @@ describe("public game lookup", () => {
   });
 
   it("returns null for legacy and otherwise non-resumable records", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
     const whiteId = await insertUser(t, "white@example.com");
     const blackId = await insertUser(t, "black@example.com");
-    const white = t.withIdentity({ subject: whiteId });
+    const white = await signInAs(t, whiteId);
     const gameState = JSON.stringify(createInitialGameState());
 
     const gameIds = await t.run(async (ctx) => {
@@ -216,7 +212,7 @@ describe("public game lookup", () => {
   });
 
   it("hides records with corrupt stored state", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
     const { white, gameId } = await createActiveGame(t);
     const mixedColorState = createInitialGameState();
     mixedColorState.board[6][4] = [
@@ -265,7 +261,7 @@ describe("public game lookup", () => {
 
 describe("live game list", () => {
   it("returns recent challenge games with public player names", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
     const whiteId = await insertUser(t, "white@example.com");
     const blackId = await insertUser(t, "black@example.com");
     const whiteTurn = createInitialGameState();
@@ -350,7 +346,7 @@ describe("live game list", () => {
 
 describe("game move authority", () => {
   it("accepts legal moves from both player identities and stores canonical moves", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
     const { white, black, gameId } = await createActiveGame(t);
 
     const whiteMove = serializeMove(
@@ -391,10 +387,10 @@ describe("game move authority", () => {
   });
 
   it("rejects the wrong identity, opponent pieces, and consecutive turns", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
     const { white, black, gameId } = await createActiveGame(t);
     const unrelatedId = await insertUser(t, "unrelated@example.com");
-    const unrelated = t.withIdentity({ subject: unrelatedId });
+    const unrelated = await signInAs(t, unrelatedId);
     const blackPawnMove = serializeMove(
       { row: 1, col: 4 },
       { row: 2, col: 4 },
@@ -452,7 +448,7 @@ describe("game move authority", () => {
   });
 
   it("rejects malformed payloads and moves absent from the stored legal set", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
     const { white, gameId } = await createActiveGame(t);
     const invalidMoves = [
       "{",
@@ -477,7 +473,7 @@ describe("game move authority", () => {
   });
 
   it("rejects castling when the stored corner rook is absent", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
     const { white, gameId } = await createActiveGame(t);
     const gameState = createEmptyGameState();
     gameState.board[0][4] = [{ color: "b", pieceType: "k" }];
@@ -501,7 +497,7 @@ describe("game move authority", () => {
   });
 
   it("rejects castling through an empty square attacked by a pawn", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
     const { white, gameId } = await createActiveGame(t);
     const gameState = createEmptyGameState();
     gameState.board[0][0] = [{ color: "b", pieceType: "k" }];
@@ -527,7 +523,7 @@ describe("game move authority", () => {
   });
 
   it("awards checkmate to the side that made the mating move", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
     const { white, gameId } = await createActiveGame(t);
     const mateInOne = createEmptyGameState();
     mateInOne.options.turn = "w";
@@ -573,7 +569,7 @@ describe("game move authority", () => {
       { timeControl: { initialTimeMs: 60_000, incrementMs: 0 } },
       { isPracticeGame: true },
     ]) {
-      const t = convexTest(schema, modules);
+      const t = createBackend();
       const { white, gameId } = await createActiveGame(t);
       await t.run(async (ctx) => {
         await ctx.db.patch(gameId, legacyFields);
@@ -601,7 +597,7 @@ describe("game resignation", () => {
       { color: "w", winner: "b" },
       { color: "b", winner: "w" },
     ] as const) {
-      const t = convexTest(schema, modules);
+      const t = createBackend();
       const { white, black, gameId } = await createActiveGame(t);
       const before = await readGame(t, gameId);
       vi.advanceTimersByTime(1_000);
@@ -616,7 +612,7 @@ describe("game resignation", () => {
         status: "completed",
         winner: resignation.winner,
         gameEndReason: "resignation",
-        lastMoveAt: before.lastMoveAt + 1_000,
+        lastMoveAt: about(before.lastMoveAt + 1_000),
         gameState: before.gameState,
         moveHistory: before.moveHistory,
       });
@@ -641,10 +637,10 @@ describe("game resignation", () => {
   });
 
   it("rejects non-players and completed games", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
     const { white, black, gameId } = await createActiveGame(t);
     const unrelatedId = await insertUser(t, "spectator@example.com");
-    const unrelated = t.withIdentity({ subject: unrelatedId });
+    const unrelated = await signInAs(t, unrelatedId);
 
     await expect(
       t.mutation(api.gameLogic.resignGame, { gameId }),
@@ -662,10 +658,10 @@ describe("game resignation", () => {
 
 describe("game rematches", () => {
   it("requires a participant in a completed resumable game", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
     const { white, black, gameId } = await createActiveGame(t);
     const unrelatedId = await insertUser(t, "spectator@example.com");
-    const unrelated = t.withIdentity({ subject: unrelatedId });
+    const unrelated = await signInAs(t, unrelatedId);
 
     await expect(
       t.mutation(api.gameLogic.requestRematch, { gameId }),
@@ -681,7 +677,7 @@ describe("game rematches", () => {
   });
 
   it("offers and accepts one rematch with colors swapped", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
     const { white, black, gameId } = await createActiveGame(t);
     const originalGame = await readGame(t, gameId);
     await black.mutation(api.gameLogic.resignGame, { gameId });
@@ -715,7 +711,7 @@ describe("game rematches", () => {
       status: "active",
       gameState: JSON.stringify(createInitialGameState()),
       moveHistory: [],
-      lastMoveAt: START_TIME.getTime(),
+      lastMoveAt: about(START_TIME.getTime()),
     });
     await expect(
       white.query(api.gameLogic.getGame, { gameId }),
@@ -734,7 +730,7 @@ describe("game rematches", () => {
   });
 
   it("makes offer and acceptance retries idempotent", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
     const { white, black, gameId } = await createActiveGame(t);
     await black.mutation(api.gameLogic.resignGame, { gameId });
 
@@ -766,7 +762,7 @@ describe("game rematches", () => {
 
 describe("legacy scheduled jobs", () => {
   it("keeps checkTimeout callable without changing the game", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
     const { gameId } = await createActiveGame(t);
     const before = await readGame(t, gameId);
 
@@ -789,8 +785,8 @@ async function insertUser(t: ChessMergeTest, email: string) {
 async function createActiveGame(t: ChessMergeTest) {
   const whiteId = await insertUser(t, "white@example.com");
   const blackId = await insertUser(t, "black@example.com");
-  const white = t.withIdentity({ subject: whiteId });
-  const black = t.withIdentity({ subject: blackId });
+  const white = await signInAs(t, whiteId);
+  const black = await signInAs(t, blackId);
   const { challengeId } = await white.mutation(
     api.challenges.createChallenge,
     {},

@@ -1,12 +1,5 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
-import { authTables } from "@convex-dev/auth/server";
-
-const {
-  users: _authUsers,
-  authVerifiers: _authVerifiers,
-  ...baseAuthTables
-} = authTables;
 
 const applicationTables = {
   games: defineTable({
@@ -113,16 +106,18 @@ const users = defineTable(
   .index("phone", ["phone"])
   .index("username", ["usernameKey"]);
 
-const authVerifiers = defineTable({
-  sessionId: v.optional(v.id("authSessions")),
-  signature: v.optional(v.string()),
-})
-  .index("signature", ["signature"])
-  .index("sessionId", ["sessionId"]);
+// The short codes of the sign-up and password reset emails (authEmails.ts).
+const authEmailCodes = defineTable({
+  email: v.string(),
+  purpose: v.union(v.literal("signUp"), v.literal("recovery")),
+  code: v.string(),
+  linkCode: v.string(),
+  attemptsLeft: v.number(),
+  expiresAt: v.number(),
+}).index("email_and_purpose", ["email", "purpose"]);
 
 export default defineSchema({
-  ...baseAuthTables,
-  authVerifiers,
+  authEmailCodes,
   users,
   ...applicationTables,
 });

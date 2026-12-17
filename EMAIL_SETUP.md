@@ -57,9 +57,6 @@ pnpm exec convex env set FRONTEND_URL http://localhost:5173
 pnpm exec convex env set --prod FRONTEND_URL https://chessmerge.com
 ```
 
-Convex Auth separately needs `SITE_URL`, `JWT_PRIVATE_KEY`, and `JWKS`. The
-project README contains the setup command for those values.
-
 ## 4. Test the integration
 
 1. Create an account with an email address you can access.

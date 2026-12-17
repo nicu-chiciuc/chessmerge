@@ -76,6 +76,8 @@ convex/
 ├── challenges.ts          # Shareable challenge lifecycle
 ├── gameLogic.ts           # Game mutations & queries
 ├── auth.ts                # Authentication config
+├── authFlows.ts           # Sign-up and password reset with emailed codes
+├── authEmails.ts          # Emails and codes of those flows
 ├── emails.ts              # Email sending
 └── schema.ts              # Database schema
 ```

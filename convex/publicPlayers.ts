@@ -1,4 +1,5 @@
 import type { Doc } from "./_generated/dataModel";
+import type { MutationCtx } from "./_generated/server";
 import { v } from "convex/values";
 import {
   isValidPublicName,
@@ -30,6 +31,18 @@ export function validateUsername(value: unknown): string {
 
 export function usernameKey(username: string): string {
   return publicNameKey(username);
+}
+
+export async function findUserByName(
+  ctx: MutationCtx,
+  name: string,
+): Promise<Doc<"users"> | null> {
+  return await ctx.db
+    .query("users")
+    .withIndex("username", (query) =>
+      query.eq("usernameKey", usernameKey(name)),
+    )
+    .first();
 }
 
 export function createGuestName(): string {

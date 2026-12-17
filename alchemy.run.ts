@@ -2,9 +2,8 @@
 // repository. Any other stage, such as `pr-42` for a pull request, is a
 // preview deployment named after the stage, which `alchemy destroy` deletes.
 // The push is the `deploy` script: convex-hosting builds the site, uploads
-// it, and pushes the functions. Production keeps its Convex Auth variables
-// (SITE_URL, JWT_PRIVATE_KEY, JWKS), and a new preview gets them from the
-// default environment variables of the project.
+// it, and pushes the functions. Production keeps its environment variables, and
+// a new preview gets the default ones of the project.
 //
 // The stack is named after the repository, `owner/name`, and its Convex
 // project after `name`. The state of every stage is in the Cloudflare

@@ -1,15 +1,12 @@
-import { convexTest } from "convex-test";
 import { describe, expect, it } from "vitest";
 
 import { api } from "../convex/_generated/api";
-import schema from "../convex/schema";
 import { createInitialGameState } from "../lib/chessmerge";
-
-const modules = import.meta.glob("../convex/**/*.*s");
+import { createBackend, signInAs } from "./backend";
 
 describe("public account name", () => {
   it("renames a guest without rewriting games and allows recasing", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
     const seeded = await t.run(async (ctx) => {
       const userId = await ctx.db.insert("users", {
         name: "OldGuest",
@@ -31,7 +28,7 @@ describe("public account name", () => {
       const gameId = await ctx.db.insert("games", game);
       return { userId, gameId, game };
     });
-    const guest = t.withIdentity({ subject: seeded.userId });
+    const guest = await signInAs(t, seeded.userId);
 
     await expect(
       guest.mutation(api.accounts.updateName, {
@@ -68,7 +65,7 @@ describe("public account name", () => {
   });
 
   it("rejects invalid and case-insensitively taken names", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
     const userId = await t.run(async (ctx) => {
       const editableUserId = await ctx.db.insert("users", {
         name: "Editable",
@@ -80,7 +77,7 @@ describe("public account name", () => {
       });
       return editableUserId;
     });
-    const user = t.withIdentity({ subject: userId });
+    const user = await signInAs(t, userId);
 
     await expect(
       user.mutation(api.accounts.updateName, { name: "RegisteredName" }),
@@ -101,15 +98,15 @@ describe("public account name", () => {
   });
 
   it("rejects stale authentication for a deleted account", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
     const deletedUserId = await t.run((ctx) =>
       ctx.db.insert("users", { deletedAt: Date.now() }),
     );
 
     await expect(
-      t
-        .withIdentity({ subject: deletedUserId })
-        .mutation(api.accounts.updateName, { name: "NewName" }),
+      (await signInAs(t, deletedUserId)).mutation(api.accounts.updateName, {
+        name: "NewName",
+      }),
     ).rejects.toThrow("Not authenticated");
   });
 });

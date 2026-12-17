@@ -1,0 +1,95 @@
+diff --git a/dist/methods/anonymous/server.d.ts b/dist/methods/anonymous/server.d.ts
+index 21e340592d4f9f65cf2c72cac2342213c86f5128..4440f3aeff8f60d921b97cbfc510fcf35dc47fed 100644
+--- a/dist/methods/anonymous/server.d.ts
++++ b/dist/methods/anonymous/server.d.ts
+@@ -1,2 +1,51 @@
++import { type UserCallbacks } from "../../lib/types.ts";
++import type { AuthCore } from "../../server/setup.ts";
++import { ComponentApi } from "../../components/anonymous/_generated/component.ts";
++/** The name of this sign-in method. The app's user callbacks get it as `method.name`. */
++declare const METHOD_NAME = "anonymous";
++/**
++ * A sign-in method for anonymous accounts.
++ *
++ * Useful to establish an authenticated session without requiring a user
++ * to provide any credentials.
++ *
++ * There is no support for allowing a user to return with a previously issued
++ * anonymous account.
++ *
++ * ```ts skip-check
++ * const auth = setupConvexAuth({ component: components.auth });
++ * export const { signOut, refreshSession, isAuthenticated } = auth;
++ *
++ * export const { signInAnonymously } = setupAnonymous(auth, {
++ *   component: components.authAnonymous,
++ * }).attachUserCallbacks({ createUser: internal.users.createUserAnonymous });
++ * ```
++ *
++ * @internal Not public until the anonymous sign-in method is ready.
++ */
++export declare function setupAnonymous<UsersTable extends string>(core: AuthCore<UsersTable>, options: {
++    /** The mounted anonymous component (`components.authAnonymous`). */
++    component: ComponentApi;
++}): {
++    /**
++     * Supply the app's user callbacks (see {@link UserCallbacks} for how their
++     * args must be declared) and get the functions of this method to export.
++     *
++     * Every anonymous sign-in establishes a new account, so `createUser` runs
++     * every time. An `onSignIn` is still worth attaching for work an app does
++     * on every sign-in whatever the method, since it runs right afterwards.
++     */
++    attachUserCallbacks({ createUser, onSignIn, }: UserCallbacks<typeof METHOD_NAME, Record<string, never>, UsersTable>): {
++        signInAnonymously: import("convex/server").RegisteredMutation<"public", {}, Promise<{
++            status: "complete";
++            tokens: {
++                accessToken: string;
++                refreshToken: string;
++                refreshTokenExpiresAt: number;
++                userId: string;
++            };
++        }>>;
++    };
++};
+ export {};
+ //# sourceMappingURL=server.d.ts.map
+\ No newline at end of file
+diff --git a/package.json b/package.json
+index 66d00c8a1a7a2385e9c3dd200a5fef836c6a237b..9dc0bf3ed9cc152f7b067ca395256631694cf445 100644
+--- a/package.json
++++ b/package.json
+@@ -471,7 +471,32 @@
+       "types": "./dist/components/discord/_generated/component.d.ts",
+       "default": "./dist/components/discord/_generated/component.js"
+     },
+-    "./components/discord/test": "./src/testing/discord.ts"
++    "./components/discord/test": "./src/testing/discord.ts",
++    "./methods/anonymous/server": {
++      "types": "./dist/methods/anonymous/server.d.ts",
++      "default": "./dist/methods/anonymous/server.js"
++    },
++    "./methods/anonymous/react": {
++      "types": "./dist/methods/anonymous/react.d.ts",
++      "default": "./dist/methods/anonymous/react.js"
++    },
++    "./components/anonymous/convex.config.js": {
++      "types": "./dist/components/anonymous/convex.config.d.ts",
++      "default": "./dist/components/anonymous/convex.config.js"
++    },
++    "./components/anonymous/convex.config": {
++      "types": "./dist/components/anonymous/convex.config.d.ts",
++      "default": "./dist/components/anonymous/convex.config.js"
++    },
++    "./components/anonymous/_generated/component.js": {
++      "types": "./dist/components/anonymous/_generated/component.d.ts",
++      "default": "./dist/components/anonymous/_generated/component.js"
++    },
++    "./components/anonymous/_generated/component": {
++      "types": "./dist/components/anonymous/_generated/component.d.ts",
++      "default": "./dist/components/anonymous/_generated/component.js"
++    },
++    "./components/anonymous/test": "./src/testing/anonymous.ts"
+   },
+   "dependencies": {
+     "@convex-dev/batch-worker": "^0.3.2",
