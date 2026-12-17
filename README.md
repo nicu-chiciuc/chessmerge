@@ -41,18 +41,15 @@ pnpm run dev
 ### Build and deploy
 
 - `pnpm run build:app` - Type-check and build the browser files into `dist/client` and the server render into `dist/server`
-- `pnpm run deploy` - Build, upload the site, and push the functions to the production Convex deployment, or to the deployment of the key in `CONVEX_DEPLOY_KEY`
-- `pnpm run deploy:dev` - The same for the development deployment in `.env.local`
+- `pnpm run deploy:dev` - Build, upload the site, and push the functions to the development deployment in `.env.local`
 
 Convex serves the site next to the backend with
 [`@samebase/convex-hosting`](https://github.com/samebase/convex-hosting), at
 `https://<deployment>.convex.site`. A deploy uploads `dist/client` and then pushes the
-functions, and the push switches the site. Deploy with these scripts, not with a plain
-`npx convex deploy`, which pushes no site version.
+functions, and the push switches the site. A plain `npx convex deploy` pushes no site version.
 
-GitHub Actions deploys with [Alchemy](https://alchemy.run) and
-[`@samebase/alchemy-convex`](https://github.com/samebase/alchemy-convex). `alchemy.run.ts` is the
-stack, and `.github/workflows/alchemy.yml` runs it:
+GitHub Actions deploys with [Alchemy](https://alchemy.run) and `@alchemy.run/convex`.
+`alchemy.run.ts` is the stack, and `.github/workflows/alchemy.yml` runs it:
 
 - A push to `main` deploys the stage `prod`, the production deployment `adorable-weasel-392`,
   which serves https://chessmerge.com.
@@ -61,10 +58,19 @@ stack, and `.github/workflows/alchemy.yml` runs it:
   games, and sessions stay until the pull request closes, which destroys the stage and deletes the
   preview.
 
-The stack runs `pnpm run deploy` only when the functions, the build inputs, `package.json`, or the
-lockfile changed, with a deploy key that it creates for that push and deletes after it. The state
-of every stage is in the Cloudflare account's state store (`alchemy-state-store`), under the stack
-name `nicu-chiciuc/chessmerge`.
+`Convex.Functions` bundles and pushes the functions, without the Convex CLI.
+`ConvexHosting.withVite` builds the site and uploads it before the push. Both run only when a file
+that git does not ignore changed, with a deploy key that Alchemy creates for that push and deletes
+after it. The state of every stage is in the Cloudflare account's state store
+(`alchemy-state-store`), under the stack name `nicu-chiciuc/chessmerge`.
+
+The stack runs on builds of open pull requests: `alchemy` and `@alchemy.run/convex` from
+[Alchemy 4244](https://github.com/alchemy-run/alchemy/pull/4244), `@distilled.cloud/convex` from
+[Distilled 2803](https://github.com/alchemy-run/distilled/pull/2803), and
+`@samebase/convex-hosting` from
+[Convex Hosting 145](https://github.com/samebase/convex-hosting/pull/145). Move each one to its
+release. `@alchemy.run/cloudflare` stays on the release, because a newer build upgrades the state
+store, which other repositories share.
 
 Every run needs the repository secrets `CONVEX_ACCESS_TOKEN`, a team access token, and
 `CLOUDFLARE_API_TOKEN`, an account token for the state store, and the repository variable
