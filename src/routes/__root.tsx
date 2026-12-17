@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
-import { api } from "../../convex/_generated/api";
+import { api } from "../../backend/api.ts";
 import App from "../App";
 import appCss from "../index.css?url";
 

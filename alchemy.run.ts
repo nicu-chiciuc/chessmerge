@@ -1,9 +1,10 @@
 // Stage `prod` is the production deployment of the Convex project of this
 // repository. Any other stage, such as `pr-42` for a pull request, is a
 // preview deployment named after the stage, which `alchemy destroy` deletes.
-// `ConvexHosting.withVite` builds the site and uploads it, and
-// `Convex.Functions` pushes the code that serves it. Production keeps its
-// environment variables, and a new preview gets the default ones of the project.
+// The backend is the Effect code in backend/: there is no convex/ folder and
+// no generated code. `Convex.Functions` pushes it, and `ConvexHosting.withVite`
+// builds the site and uploads it. Production keeps its environment variables,
+// and a new preview gets the default ones of the project.
 //
 // The stack is named after the repository, `owner/name`, and its Convex
 // project after `name`. The state of every stage is in the Cloudflare
@@ -22,6 +23,10 @@ import * as Output from "alchemy/Output";
 import * as RemovalPolicy from "alchemy/RemovalPolicy";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
+import { components } from "./backend/components.ts";
+import { functions } from "./backend/functions.ts";
+import { Site } from "./backend/http.ts";
+import { schema } from "./backend/tables.ts";
 import { withPreviousDeployments } from "./scripts/previous-state.ts";
 
 /** The GitHub repository, `owner/name`: GITHUB_REPOSITORY in Actions, else the origin remote. */
@@ -59,10 +64,32 @@ export default Alchemy.Stack(
       project,
       type: stage === "prod" ? "prod" : "preview",
     }).pipe(RemovalPolicy.retain(stage === "prod"));
-    const backend = yield* Convex.Functions("Backend", {
+    const app = {
       deployment,
-      rootDir: ".",
-    }).pipe(ConvexHosting.withVite({ htmlHandling: "drop-trailing-slash" }));
+      functions,
+      schema,
+      components,
+      // The tokens of Convex Auth, which its `auth` component signs.
+      auth: {
+        providers: [
+          {
+            type: "customJwt",
+            applicationID: "convex-auth",
+            issuer: Output.interpolate`${deployment.url}/components/auth`,
+            jwks: Output.interpolate`${deployment.url}/.well-known/jwks.json`,
+            algorithm: "ES256",
+          },
+        ],
+      },
+    } satisfies Parameters<typeof Convex.Functions>[1];
+    // `alchemy dev` pushes the functions at each save, and Vite serves the
+    // site. A deploy also builds the site, uploads it and serves it from Convex.
+    const { dev } = yield* Alchemy.AlchemyContext;
+    const backend = dev
+      ? yield* Convex.Functions("Backend", app)
+      : yield* Convex.Functions("Backend", { ...app, http: Site }).pipe(
+          ConvexHosting.withVite({ htmlHandling: "drop-trailing-slash" }),
+        );
     // The address is ready once the push is done.
     const url = Output.all(backend.url, deployment.siteUrl).pipe(
       Output.map(([, siteUrl]) => siteUrl),
@@ -79,6 +106,7 @@ export default Alchemy.Stack(
         body: Output.interpolate`Preview \`${stage}\`: ${url}`,
       }).pipe(RemovalPolicy.retain());
     }
-    return { url };
+    // `convexUrl` is VITE_CONVEX_URL of a local Vite.
+    return { url, convexUrl: deployment.url };
   }),
 );

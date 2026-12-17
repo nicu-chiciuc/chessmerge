@@ -6,15 +6,12 @@
   "scripts": {
     "dev": "npm-run-all --parallel dev:frontend dev:backend",
     "dev:frontend": "vite --open",
-    "dev:backend": "convex dev",
-    "predev": "convex dev --until-success",
+    "dev:backend": "alchemy dev",
     "build:app": "tsc -b && vite build",
-    "deploy:dev": "convex-hosting deploy --dev --build \"pnpm run build:app\" --dist dist/client --html-handling drop-trailing-slash",
     "lint": "tsc && eslint .  --ext ts,tsx --report-unused-disable-directives",
     "lint:strict": "tsc && eslint .  --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "type-check": "tsc -b",
     "type-check:watch": "tsc -b --watch",
-    "type-check:convex": "tsc --project convex/tsconfig.json --noEmit",
     "test": "vitest",
     "test:ui": "vitest --ui",
     "test:run": "vitest run",
@@ -32,7 +29,7 @@
     "@radix-ui/react-separator": "^1.1.7",
     "@radix-ui/react-slot": "^1.2.3",
     "@robolex/sure": "^0.12.0",
-    "@samebase/convex-hosting": "https://pkg.pr.new/@samebase/convex-hosting@d69b771dc2eed615bd952e7a71a553ae02000d5b",
+    "@samebase/convex-hosting": "https://pkg.pr.new/@samebase/convex-hosting@01ac381e6445899f512fc433de707d2f0b4ccc32",
     "@samebase/convex-hosting-tanstack-start": "0.11.0",
     "@tanstack/react-query": "5.103.1",
     "@tanstack/react-router": "1.170.41",
@@ -51,7 +48,7 @@
   },
   "devDependencies": {
     "@alchemy.run/cloudflare": "2.0.0-beta.88",
-    "@alchemy.run/convex": "https://pkg.alchemy.run/@alchemy.run/convex/pr:4244:a9ebab1",
+    "@alchemy.run/convex": "https://pkg.alchemy.run/@alchemy.run/convex/pr:4244:6c48688",
     "@alchemy.run/github": "2.0.0-beta.88",
     "@distilled.cloud/convex": "https://pkg.distilled.cloud/@distilled.cloud/convex/pr:2803:43e9c66",
     "@effect/platform-node": "4.2.0",
@@ -65,7 +62,7 @@
     "@vitejs/plugin-react": "^5.2.0",
     "@vitest/coverage-v8": "4.1.12",
     "@vitest/ui": "4.1.12",
-    "alchemy": "https://pkg.alchemy.run/alchemy/pr:4244:a9ebab1",
+    "alchemy": "https://pkg.alchemy.run/alchemy/pr:4244:6c48688",
     "convex-test": "0.0.76",
     "dotenv": "^16.4.7",
     "effect": "4.2.0",
@@ -114,7 +111,8 @@
       "zod": "4.6.7"
     },
     "patchedDependencies": {
-      "@convex-dev/auth@2.1.0": "patches/@convex-dev__auth@2.1.0.patch"
+      "@convex-dev/auth@2.1.0": "patches/@convex-dev__auth@2.1.0.patch",
+      "alchemy": "patches/alchemy.patch"
     }
   }
 }

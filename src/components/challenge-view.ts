@@ -1,6 +1,6 @@
 import type { FunctionReturnType } from "convex/server";
 
-import { api } from "../../convex/_generated/api";
+import { api } from "../../backend/api.ts";
 
 type PublicChallenge = FunctionReturnType<typeof api.challenges.getChallenge>;
 type JoinedChallenge = Extract<

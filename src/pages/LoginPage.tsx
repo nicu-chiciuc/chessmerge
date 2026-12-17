@@ -2,7 +2,7 @@ import { SignInForm } from "../SignInForm";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery } from "convex/react";
-import { api } from "../../convex/_generated/api";
+import { api } from "../../backend/api.ts";
 import { useEffect } from "react";
 
 export function LoginPage() {

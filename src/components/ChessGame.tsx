@@ -2,7 +2,7 @@
 import { useMutation } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { useNavigate } from "@tanstack/react-router";
-import { api } from "../../convex/_generated/api";
+import { api } from "../../backend/api.ts";
 import { ChessBoard, boardFitClass } from "./ChessBoard";
 import { GameInfo } from "./GameInfo";
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";

@@ -33,29 +33,18 @@ environment variables.
 
 ## 3. Configure each Convex deployment
 
-Set the Cloudflare account ID and the matching email token on development:
+In the Convex dashboard, open the deployment, then **Settings**, **Environment Variables**, and
+set the Cloudflare account ID and the matching email token:
 
-```bash
-pnpm exec convex env set CLOUDFLARE_EMAIL_ACCOUNT_ID <account-id>
-pnpm exec convex env set CLOUDFLARE_EMAIL_API_TOKEN <email-token>
-```
+- `CLOUDFLARE_EMAIL_ACCOUNT_ID`
+- `CLOUDFLARE_EMAIL_API_TOKEN`
 
-Set them again on production:
+Set them on your development deployment and again on production. Convex environment variables do
+not copy from one deployment to another. A missing value prevents verification and password-reset
+emails from sending.
 
-```bash
-pnpm exec convex env set --prod CLOUDFLARE_EMAIL_ACCOUNT_ID <account-id>
-pnpm exec convex env set --prod CLOUDFLARE_EMAIL_API_TOKEN <email-token>
-```
-
-Convex environment variables do not copy from development to production. A
-missing value prevents verification and password-reset emails from sending.
-
-Subscription links also need the frontend URL:
-
-```bash
-pnpm exec convex env set FRONTEND_URL http://localhost:5173
-pnpm exec convex env set --prod FRONTEND_URL https://chessmerge.com
-```
+Subscription links also need the frontend URL, `FRONTEND_URL`: `http://localhost:5173` on
+development and `https://chessmerge.com` on production.
 
 ## 4. Test the integration
 

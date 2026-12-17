@@ -1,5 +1,5 @@
 import { useQuery, useConvexAuth } from "convex/react";
-import { api } from "../convex/_generated/api";
+import { api } from "../backend/api.ts";
 import { useAuthActions } from "@convex-dev/auth/react";
 import { Outlet, Link, useNavigate } from "@tanstack/react-router";
 import { Toaster } from "sonner";

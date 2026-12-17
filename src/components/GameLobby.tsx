@@ -4,7 +4,7 @@ import type { FunctionReturnType } from "convex/server";
 import { useQuery } from "convex/react";
 import { BookOpen } from "lucide-react";
 
-import { api } from "../../convex/_generated/api";
+import { api } from "../../backend/api.ts";
 import { Button } from "@/components/ui/button";
 import { liveGamesQuery } from "./GameLobby.queries";
 

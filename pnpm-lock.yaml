@@ -34,6 +34,9 @@ patchedDependencies:
   '@convex-dev/auth@2.1.0':
     hash: e90304fc3cec683afd41d581ef4749a4acd8036a50789c0682717a89c63cca6a
     path: patches/@convex-dev__auth@2.1.0.patch
+  alchemy:
+    hash: 0bfc5c84874bdf926a8a359202ef5822a10e4845b704820d0eead6685f53e066
+    path: patches/alchemy.patch
 
 importers:
 
@@ -64,11 +67,11 @@ importers:
         specifier: ^0.12.0
         version: 0.12.0
       '@samebase/convex-hosting':
-        specifier: https://pkg.pr.new/@samebase/convex-hosting@d69b771dc2eed615bd952e7a71a553ae02000d5b
-        version: https://pkg.pr.new/@samebase/convex-hosting@d69b771dc2eed615bd952e7a71a553ae02000d5b(@alchemy.run/convex@https://pkg.alchemy.run/@alchemy.run/convex/-/83eef413c60e1680d92d5cc9b7d61fd68167839d3050f3472fa4eb1d535b7db3.tgz(alchemy@https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(convex@1.52.0(react@19.3.0))(effect@4.2.0))(@distilled.cloud/convex@https://pkg.distilled.cloud/@distilled.cloud/convex/-/eed7b6a44ed137d13b8ec81eb2e17f3843506e7fe4d44826fa6acaaf011f3ba4.tgz(effect@4.2.0))(alchemy@https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(convex@1.52.0(react@19.3.0))(effect@4.2.0)
+        specifier: https://pkg.pr.new/@samebase/convex-hosting@01ac381e6445899f512fc433de707d2f0b4ccc32
+        version: https://pkg.pr.new/@samebase/convex-hosting@01ac381e6445899f512fc433de707d2f0b4ccc32(59da60568d9bf3b3ad2443ec7f309926)
       '@samebase/convex-hosting-tanstack-start':
         specifier: 0.11.0
-        version: 0.11.0(a6338808c63c55069f01b52c49d68367)
+        version: 0.11.0(@samebase/convex-hosting@https://pkg.pr.new/@samebase/convex-hosting@01ac381e6445899f512fc433de707d2f0b4ccc32(59da60568d9bf3b3ad2443ec7f309926))(@tanstack/react-start@1.168.60(esbuild@0.28.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rolldown@1.2.16)(rollup@4.62.5)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3)))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))
       '@tanstack/react-query':
         specifier: 5.103.1
         version: 5.103.1(react@19.3.0)
@@ -114,13 +117,13 @@ importers:
     devDependencies:
       '@alchemy.run/cloudflare':
         specifier: 2.0.0-beta.88
-        version: 2.0.0-beta.88(@cloudflare/workers-types@5.20261129.1)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/node@22.15.29)(alchemy@https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(effect@4.2.0)(typescript@5.7.3)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))
+        version: 2.0.0-beta.88(@cloudflare/workers-types@5.20261129.1)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/node@22.15.29)(alchemy@https://pkg.alchemy.run/alchemy/-/fa2d08732b37095b534ff79cb5cd3cc4acc895bfc260af806dcc7625762e78d5.tgz(patch_hash=0bfc5c84874bdf926a8a359202ef5822a10e4845b704820d0eead6685f53e066)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(effect@4.2.0)(typescript@5.7.3)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))
       '@alchemy.run/convex':
-        specifier: https://pkg.alchemy.run/@alchemy.run/convex/pr:4244:a9ebab1
-        version: https://pkg.alchemy.run/@alchemy.run/convex/-/83eef413c60e1680d92d5cc9b7d61fd68167839d3050f3472fa4eb1d535b7db3.tgz(alchemy@https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(convex@1.52.0(react@19.3.0))(effect@4.2.0)
+        specifier: https://pkg.alchemy.run/@alchemy.run/convex/pr:4244:6c48688
+        version: https://pkg.alchemy.run/@alchemy.run/convex/-/2d3fde26500f94982b3cbf6cc59ab88ecf9f6e3e37693290afd2650af568a6ca.tgz(alchemy@https://pkg.alchemy.run/alchemy/-/fa2d08732b37095b534ff79cb5cd3cc4acc895bfc260af806dcc7625762e78d5.tgz(patch_hash=0bfc5c84874bdf926a8a359202ef5822a10e4845b704820d0eead6685f53e066)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(convex@1.52.0(react@19.3.0))(effect@4.2.0)
       '@alchemy.run/github':
         specifier: 2.0.0-beta.88
-        version: 2.0.0-beta.88(alchemy@https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(effect@4.2.0)
+        version: 2.0.0-beta.88(alchemy@https://pkg.alchemy.run/alchemy/-/fa2d08732b37095b534ff79cb5cd3cc4acc895bfc260af806dcc7625762e78d5.tgz(patch_hash=0bfc5c84874bdf926a8a359202ef5822a10e4845b704820d0eead6685f53e066)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(effect@4.2.0)
       '@distilled.cloud/convex':
         specifier: https://pkg.distilled.cloud/@distilled.cloud/convex/pr:2803:43e9c66
         version: https://pkg.distilled.cloud/@distilled.cloud/convex/-/eed7b6a44ed137d13b8ec81eb2e17f3843506e7fe4d44826fa6acaaf011f3ba4.tgz(effect@4.2.0)
@@ -135,7 +138,7 @@ importers:
         version: 1.58.1
       '@samebase/alchemy-kit':
         specifier: 0.12.0
-        version: 0.12.0(@alchemy.run/cloudflare@2.0.0-beta.88(@cloudflare/workers-types@5.20261129.1)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/node@22.15.29)(alchemy@https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(effect@4.2.0)(typescript@5.7.3)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3)))(alchemy@https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(effect@4.2.0)
+        version: 0.12.0(3099df80dfd5f10623a581287a17c5e2)
       '@tailwindcss/vite':
         specifier: ^4.3.3
         version: 4.3.3(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))
@@ -158,8 +161,8 @@ importers:
         specifier: 4.1.12
         version: 4.1.12(vitest@4.1.12)
       alchemy:
-        specifier: https://pkg.alchemy.run/alchemy/pr:4244:a9ebab1
-        version: https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0)
+        specifier: https://pkg.alchemy.run/alchemy/pr:4244:6c48688
+        version: https://pkg.alchemy.run/alchemy/-/fa2d08732b37095b534ff79cb5cd3cc4acc895bfc260af806dcc7625762e78d5.tgz(patch_hash=0bfc5c84874bdf926a8a359202ef5822a10e4845b704820d0eead6685f53e066)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0)
       convex-test:
         specifier: 0.0.76
         version: 0.0.76(convex@1.52.0(react@19.3.0))
@@ -255,13 +258,13 @@ packages:
       vite:
         optional: true
 
-  '@alchemy.run/convex@https://pkg.alchemy.run/@alchemy.run/convex/-/83eef413c60e1680d92d5cc9b7d61fd68167839d3050f3472fa4eb1d535b7db3.tgz':
-    resolution: {tarball: https://pkg.alchemy.run/@alchemy.run/convex/-/83eef413c60e1680d92d5cc9b7d61fd68167839d3050f3472fa4eb1d535b7db3.tgz}
+  '@alchemy.run/convex@https://pkg.alchemy.run/@alchemy.run/convex/-/2d3fde26500f94982b3cbf6cc59ab88ecf9f6e3e37693290afd2650af568a6ca.tgz':
+    resolution: {tarball: https://pkg.alchemy.run/@alchemy.run/convex/-/2d3fde26500f94982b3cbf6cc59ab88ecf9f6e3e37693290afd2650af568a6ca.tgz}
     version: 2.0.0-beta.88
     peerDependencies:
-      '@alchemy.run/aws': https://pkg.alchemy.run/@alchemy.run/aws/-/20ba47bc993ea1eceec676b4d40bd7794c8d929a1547ae2cb05d77931f6a6004.tgz
-      '@alchemy.run/docker': https://pkg.alchemy.run/@alchemy.run/docker/-/d8d127740c6c10f9f4fb30ffa32be0d153819b319a10d9ad67aeb400f535d9bb.tgz
-      '@distilled.cloud/aws': https://pkg.alchemy.run/@distilled.cloud/aws/-/140f8ae09968cda5d503d90c63a0ebde69dba8605d0573fee62ac36e7c2f4e42.tgz
+      '@alchemy.run/aws': https://pkg.alchemy.run/@alchemy.run/aws/-/af2ed096433475dde16937bf775d1a6efecf41079e06f4a6f6657f1e5084a328.tgz
+      '@alchemy.run/docker': https://pkg.alchemy.run/@alchemy.run/docker/-/96cbabe5a1e8e70cf13c6ca388eea49a9f29913c7c2b2f7c97cd180ad66ad33b.tgz
+      '@distilled.cloud/aws': https://pkg.alchemy.run/@distilled.cloud/aws/-/306892601d349715d01b8a24545aa9e0ebf6269802fcd0093f913f56ccfa392b.tgz
       alchemy: 2.0.0-beta.88
       convex: ^1.51.2
       effect: ~4.2.0
@@ -296,14 +299,14 @@ packages:
     peerDependencies:
       effect: ~4.2.0
 
-  '@alchemy.run/node-utils@https://pkg.alchemy.run/@alchemy.run/node-utils/-/c1f678c04c12204a69e0aa7fec8b5eaa2ea560eb03cce7f63bcec4236eddb1cf.tgz':
-    resolution: {tarball: https://pkg.alchemy.run/@alchemy.run/node-utils/-/c1f678c04c12204a69e0aa7fec8b5eaa2ea560eb03cce7f63bcec4236eddb1cf.tgz}
+  '@alchemy.run/node-utils@https://pkg.alchemy.run/@alchemy.run/node-utils/-/b07800dca6a45b1f656cc123ee0869f05b831c70226609f230bbc29b7a9bae7f.tgz':
+    resolution: {tarball: https://pkg.alchemy.run/@alchemy.run/node-utils/-/b07800dca6a45b1f656cc123ee0869f05b831c70226609f230bbc29b7a9bae7f.tgz}
     version: 2.0.0-beta.88
     peerDependencies:
       effect: ~4.2.0
 
-  '@alchemy.run/sigil@0.1.0-alpha.5':
-    resolution: {integrity: sha512-cd8fLeGVMfSK+8aptKcfRJ8Wop30FotAMU5EYi2wED5j5r3Paqni1DiJxivenSDRbhw+O4XIn5QAlA0Eyi1roQ==}
+  '@alchemy.run/sigil@0.1.0-alpha.6':
+    resolution: {integrity: sha512-h4K15CPURkK0GR1lbHnfayuWHe7huwAczAJOCIMwI1kvcFB/EZwOk8ZIqGf1fiXFz6Zyp6ZT/tHE+9KoTFVpaA==}
     engines: {node: '>=22'}
     peerDependencies:
       '@types/react': '>=19.2.0'
@@ -1696,7 +1699,6 @@ packages:
 
   '@samebase/alchemy-kit@0.12.0':
     resolution: {integrity: sha512-ZkacU+ZReLfmIlSI4l7XygLZCS+GoYmHJ/fIx8cvcUZ7U0Pp/pUtNNELabtZ/7Tlad314kA6j4SYZ2Kfmw7igg==}
-    version: 0.12.0
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -1709,6 +1711,7 @@ packages:
 
   '@samebase/convex-hosting-tanstack-start@0.11.0':
     resolution: {integrity: sha512-wYoFoTelwAOCFTgoSrmih6d6h4AOUQa8ZozAtbxc6aszijhue/Xhmhgov6BWCr7YJ7m/7pUVB5ogQSsqRNo2XQ==}
+    version: 0.11.0
     engines: {node: '>=22'}
     peerDependencies:
       '@samebase/convex-hosting': '>=0.13.0'
@@ -1720,8 +1723,8 @@ packages:
       '@samebase/convex-hosting':
         optional: true
 
-  '@samebase/convex-hosting@https://pkg.pr.new/@samebase/convex-hosting@d69b771dc2eed615bd952e7a71a553ae02000d5b':
-    resolution: {tarball: https://pkg.pr.new/@samebase/convex-hosting@d69b771dc2eed615bd952e7a71a553ae02000d5b}
+  '@samebase/convex-hosting@https://pkg.pr.new/@samebase/convex-hosting@01ac381e6445899f512fc433de707d2f0b4ccc32':
+    resolution: {tarball: https://pkg.pr.new/@samebase/convex-hosting@01ac381e6445899f512fc433de707d2f0b4ccc32}
     version: 0.15.0
     engines: {node: '>=22'}
     hasBin: true
@@ -2158,12 +2161,12 @@ packages:
   ajv@6.15.0:
     resolution: {integrity: sha512-fgFx7Hfoq60ytK2c7DhnF8jIvzYgOMxfugjLOSMHjLIPgenqa7S7oaagATUq99mV6IYvN2tRmC0wnTYX6iPbMw==}
 
-  alchemy@https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz:
-    resolution: {tarball: https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz}
+  alchemy@https://pkg.alchemy.run/alchemy/-/fa2d08732b37095b534ff79cb5cd3cc4acc895bfc260af806dcc7625762e78d5.tgz:
+    resolution: {tarball: https://pkg.alchemy.run/alchemy/-/fa2d08732b37095b534ff79cb5cd3cc4acc895bfc260af806dcc7625762e78d5.tgz}
     version: 2.0.0-beta.88
     hasBin: true
     peerDependencies:
-      '@alchemy.run/frontend-frameworks': https://pkg.alchemy.run/@alchemy.run/frontend-frameworks/-/652590134a34d7eb74c5cb0df68d75c52713b504f6192d2ab7458acc1f21b560.tgz
+      '@alchemy.run/frontend-frameworks': https://pkg.alchemy.run/@alchemy.run/frontend-frameworks/-/59983b7c3ef7332c41d1c529463acc95cb5607534dd4f134a7f3d7b23a58fd4e.tgz
       '@effect/platform-bun': ~4.2.0
       '@effect/platform-node': ~4.2.0
       effect: ~4.2.0
@@ -3860,10 +3863,10 @@ packages:
 
 snapshots:
 
-  '@alchemy.run/acme@2.0.0-beta.88(alchemy@https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(effect@4.2.0)':
+  '@alchemy.run/acme@2.0.0-beta.88(alchemy@https://pkg.alchemy.run/alchemy/-/fa2d08732b37095b534ff79cb5cd3cc4acc895bfc260af806dcc7625762e78d5.tgz(patch_hash=0bfc5c84874bdf926a8a359202ef5822a10e4845b704820d0eead6685f53e066)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(effect@4.2.0)':
     dependencies:
       '@distilled.cloud/acme': 1.0.0-rc.23(effect@4.2.0)
-      alchemy: https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0)
+      alchemy: https://pkg.alchemy.run/alchemy/-/fa2d08732b37095b534ff79cb5cd3cc4acc895bfc260af806dcc7625762e78d5.tgz(patch_hash=0bfc5c84874bdf926a8a359202ef5822a10e4845b704820d0eead6685f53e066)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0)
       effect: 4.2.0
 
   '@alchemy.run/cloudflare-runtime@2.0.0-beta.88(@distilled.cloud/cloudflare@1.0.0-rc.23(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/node@22.15.29)(effect@4.2.0)(rolldown@1.2.16)(typescript@5.7.3)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))':
@@ -3889,12 +3892,12 @@ snapshots:
       - proxy-agent
       - typescript
 
-  '@alchemy.run/cloudflare@2.0.0-beta.88(@cloudflare/workers-types@5.20261129.1)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/node@22.15.29)(alchemy@https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(effect@4.2.0)(typescript@5.7.3)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))':
+  '@alchemy.run/cloudflare@2.0.0-beta.88(@cloudflare/workers-types@5.20261129.1)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/node@22.15.29)(alchemy@https://pkg.alchemy.run/alchemy/-/fa2d08732b37095b534ff79cb5cd3cc4acc895bfc260af806dcc7625762e78d5.tgz(patch_hash=0bfc5c84874bdf926a8a359202ef5822a10e4845b704820d0eead6685f53e066)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(effect@4.2.0)(typescript@5.7.3)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))':
     dependencies:
-      '@alchemy.run/acme': 2.0.0-beta.88(alchemy@https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(effect@4.2.0)
+      '@alchemy.run/acme': 2.0.0-beta.88(alchemy@https://pkg.alchemy.run/alchemy/-/fa2d08732b37095b534ff79cb5cd3cc4acc895bfc260af806dcc7625762e78d5.tgz(patch_hash=0bfc5c84874bdf926a8a359202ef5822a10e4845b704820d0eead6685f53e066)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(effect@4.2.0)
       '@alchemy.run/cloudflare-runtime': 2.0.0-beta.88(@distilled.cloud/cloudflare@1.0.0-rc.23(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/node@22.15.29)(effect@4.2.0)(rolldown@1.2.16)(typescript@5.7.3)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))
-      '@alchemy.run/docker': 2.0.0-beta.88(alchemy@https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(effect@4.2.0)
-      '@alchemy.run/sql': 2.0.0-beta.88(alchemy@https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(effect@4.2.0)
+      '@alchemy.run/docker': 2.0.0-beta.88(alchemy@https://pkg.alchemy.run/alchemy/-/fa2d08732b37095b534ff79cb5cd3cc4acc895bfc260af806dcc7625762e78d5.tgz(patch_hash=0bfc5c84874bdf926a8a359202ef5822a10e4845b704820d0eead6685f53e066)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(effect@4.2.0)
+      '@alchemy.run/sql': 2.0.0-beta.88(alchemy@https://pkg.alchemy.run/alchemy/-/fa2d08732b37095b534ff79cb5cd3cc4acc895bfc260af806dcc7625762e78d5.tgz(patch_hash=0bfc5c84874bdf926a8a359202ef5822a10e4845b704820d0eead6685f53e066)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(effect@4.2.0)
       '@cloudflare/workers-types': 5.20261129.1
       '@distilled.cloud/aws': 1.0.0-rc.23(effect@4.2.0)
       '@distilled.cloud/aws4signer': 1.0.0-rc.23(effect@4.2.0)
@@ -3902,7 +3905,7 @@ snapshots:
       '@distilled.cloud/core': 1.0.0-rc.23(effect@4.2.0)
       '@distilled.cloud/iceberg': 1.0.0-rc.23(effect@4.2.0)
       '@effect/sql-d1': 4.2.0(effect@4.2.0)
-      alchemy: https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0)
+      alchemy: https://pkg.alchemy.run/alchemy/-/fa2d08732b37095b534ff79cb5cd3cc4acc895bfc260af806dcc7625762e78d5.tgz(patch_hash=0bfc5c84874bdf926a8a359202ef5822a10e4845b704820d0eead6685f53e066)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0)
       effect: 4.2.0
       pathe: 2.0.3
       picomatch: 4.0.7
@@ -3922,28 +3925,28 @@ snapshots:
       - proxy-agent
       - typescript
 
-  '@alchemy.run/convex@https://pkg.alchemy.run/@alchemy.run/convex/-/83eef413c60e1680d92d5cc9b7d61fd68167839d3050f3472fa4eb1d535b7db3.tgz(alchemy@https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(convex@1.52.0(react@19.3.0))(effect@4.2.0)':
+  '@alchemy.run/convex@https://pkg.alchemy.run/@alchemy.run/convex/-/2d3fde26500f94982b3cbf6cc59ab88ecf9f6e3e37693290afd2650af568a6ca.tgz(alchemy@https://pkg.alchemy.run/alchemy/-/fa2d08732b37095b534ff79cb5cd3cc4acc895bfc260af806dcc7625762e78d5.tgz(patch_hash=0bfc5c84874bdf926a8a359202ef5822a10e4845b704820d0eead6685f53e066)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(convex@1.52.0(react@19.3.0))(effect@4.2.0)':
     dependencies:
       '@distilled.cloud/convex': https://pkg.distilled.cloud/@distilled.cloud/convex/-/eed7b6a44ed137d13b8ec81eb2e17f3843506e7fe4d44826fa6acaaf011f3ba4.tgz(effect@4.2.0)
       '@distilled.cloud/core': 1.0.0-rc.23(effect@4.2.0)
       '@noble/ciphers': 2.5.0
-      alchemy: https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0)
+      alchemy: https://pkg.alchemy.run/alchemy/-/fa2d08732b37095b534ff79cb5cd3cc4acc895bfc260af806dcc7625762e78d5.tgz(patch_hash=0bfc5c84874bdf926a8a359202ef5822a10e4845b704820d0eead6685f53e066)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0)
       convex: 1.52.0(react@19.3.0)
       effect: 4.2.0
       esbuild: 0.27.0
       rolldown: 1.2.16
 
-  '@alchemy.run/docker@2.0.0-beta.88(alchemy@https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(effect@4.2.0)':
+  '@alchemy.run/docker@2.0.0-beta.88(alchemy@https://pkg.alchemy.run/alchemy/-/fa2d08732b37095b534ff79cb5cd3cc4acc895bfc260af806dcc7625762e78d5.tgz(patch_hash=0bfc5c84874bdf926a8a359202ef5822a10e4845b704820d0eead6685f53e066)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(effect@4.2.0)':
     dependencies:
-      alchemy: https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0)
+      alchemy: https://pkg.alchemy.run/alchemy/-/fa2d08732b37095b534ff79cb5cd3cc4acc895bfc260af806dcc7625762e78d5.tgz(patch_hash=0bfc5c84874bdf926a8a359202ef5822a10e4845b704820d0eead6685f53e066)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0)
       effect: 4.2.0
       rolldown: 1.2.16
 
-  '@alchemy.run/github@2.0.0-beta.88(alchemy@https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(effect@4.2.0)':
+  '@alchemy.run/github@2.0.0-beta.88(alchemy@https://pkg.alchemy.run/alchemy/-/fa2d08732b37095b534ff79cb5cd3cc4acc895bfc260af806dcc7625762e78d5.tgz(patch_hash=0bfc5c84874bdf926a8a359202ef5822a10e4845b704820d0eead6685f53e066)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(effect@4.2.0)':
     dependencies:
       '@distilled.cloud/core': 1.0.0-rc.23(effect@4.2.0)
       '@distilled.cloud/github': 1.0.0-rc.23(effect@4.2.0)
-      alchemy: https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0)
+      alchemy: https://pkg.alchemy.run/alchemy/-/fa2d08732b37095b534ff79cb5cd3cc4acc895bfc260af806dcc7625762e78d5.tgz(patch_hash=0bfc5c84874bdf926a8a359202ef5822a10e4845b704820d0eead6685f53e066)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0)
       effect: 4.2.0
       libsodium-wrappers: 0.8.4
 
@@ -3953,19 +3956,19 @@ snapshots:
       effect: 4.2.0
       rolldown: 1.2.16
 
-  '@alchemy.run/node-utils@https://pkg.alchemy.run/@alchemy.run/node-utils/-/c1f678c04c12204a69e0aa7fec8b5eaa2ea560eb03cce7f63bcec4236eddb1cf.tgz(effect@4.2.0)':
+  '@alchemy.run/node-utils@https://pkg.alchemy.run/@alchemy.run/node-utils/-/b07800dca6a45b1f656cc123ee0869f05b831c70226609f230bbc29b7a9bae7f.tgz(effect@4.2.0)':
     dependencies:
       chokidar: 5.0.0
       effect: 4.2.0
       rolldown: 1.2.16
 
-  '@alchemy.run/sigil@0.1.0-alpha.5(@types/react@19.1.6)':
+  '@alchemy.run/sigil@0.1.0-alpha.6(@types/react@19.1.6)':
     optionalDependencies:
       '@types/react': 19.1.6
 
-  '@alchemy.run/sql@2.0.0-beta.88(alchemy@https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(effect@4.2.0)':
+  '@alchemy.run/sql@2.0.0-beta.88(alchemy@https://pkg.alchemy.run/alchemy/-/fa2d08732b37095b534ff79cb5cd3cc4acc895bfc260af806dcc7625762e78d5.tgz(patch_hash=0bfc5c84874bdf926a8a359202ef5822a10e4845b704820d0eead6685f53e066)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(effect@4.2.0)':
     dependencies:
-      alchemy: https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0)
+      alchemy: https://pkg.alchemy.run/alchemy/-/fa2d08732b37095b534ff79cb5cd3cc4acc895bfc260af806dcc7625762e78d5.tgz(patch_hash=0bfc5c84874bdf926a8a359202ef5822a10e4845b704820d0eead6685f53e066)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0)
       effect: 4.2.0
 
   '@babel/code-frame@7.29.7':
@@ -5038,32 +5041,32 @@ snapshots:
   '@rollup/rollup-win32-x64-msvc@4.62.5':
     optional: true
 
-  '@samebase/alchemy-kit@0.12.0(@alchemy.run/cloudflare@2.0.0-beta.88(@cloudflare/workers-types@5.20261129.1)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/node@22.15.29)(alchemy@https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(effect@4.2.0)(typescript@5.7.3)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3)))(alchemy@https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(effect@4.2.0)':
+  '@samebase/alchemy-kit@0.12.0(3099df80dfd5f10623a581287a17c5e2)':
     dependencies:
-      alchemy: https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0)
+      alchemy: https://pkg.alchemy.run/alchemy/-/fa2d08732b37095b534ff79cb5cd3cc4acc895bfc260af806dcc7625762e78d5.tgz(patch_hash=0bfc5c84874bdf926a8a359202ef5822a10e4845b704820d0eead6685f53e066)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0)
       effect: 4.2.0
     optionalDependencies:
-      '@alchemy.run/cloudflare': 2.0.0-beta.88(@cloudflare/workers-types@5.20261129.1)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/node@22.15.29)(alchemy@https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(effect@4.2.0)(typescript@5.7.3)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))
+      '@alchemy.run/cloudflare': 2.0.0-beta.88(@cloudflare/workers-types@5.20261129.1)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/node@22.15.29)(alchemy@https://pkg.alchemy.run/alchemy/-/fa2d08732b37095b534ff79cb5cd3cc4acc895bfc260af806dcc7625762e78d5.tgz(patch_hash=0bfc5c84874bdf926a8a359202ef5822a10e4845b704820d0eead6685f53e066)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(effect@4.2.0)(typescript@5.7.3)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))
 
-  '@samebase/convex-hosting-tanstack-start@0.11.0(a6338808c63c55069f01b52c49d68367)':
+  '@samebase/convex-hosting-tanstack-start@0.11.0(@samebase/convex-hosting@https://pkg.pr.new/@samebase/convex-hosting@01ac381e6445899f512fc433de707d2f0b4ccc32(59da60568d9bf3b3ad2443ec7f309926))(@tanstack/react-start@1.168.60(esbuild@0.28.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rolldown@1.2.16)(rollup@4.62.5)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3)))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))':
     dependencies:
       '@tanstack/react-start': 1.168.60(esbuild@0.28.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rolldown@1.2.16)(rollup@4.62.5)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))
       react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
       vite: 7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3)
     optionalDependencies:
-      '@samebase/convex-hosting': https://pkg.pr.new/@samebase/convex-hosting@d69b771dc2eed615bd952e7a71a553ae02000d5b(@alchemy.run/convex@https://pkg.alchemy.run/@alchemy.run/convex/-/83eef413c60e1680d92d5cc9b7d61fd68167839d3050f3472fa4eb1d535b7db3.tgz(alchemy@https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(convex@1.52.0(react@19.3.0))(effect@4.2.0))(@distilled.cloud/convex@https://pkg.distilled.cloud/@distilled.cloud/convex/-/eed7b6a44ed137d13b8ec81eb2e17f3843506e7fe4d44826fa6acaaf011f3ba4.tgz(effect@4.2.0))(alchemy@https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(convex@1.52.0(react@19.3.0))(effect@4.2.0)
+      '@samebase/convex-hosting': https://pkg.pr.new/@samebase/convex-hosting@01ac381e6445899f512fc433de707d2f0b4ccc32(59da60568d9bf3b3ad2443ec7f309926)
 
-  ? '@samebase/convex-hosting@https://pkg.pr.new/@samebase/convex-hosting@d69b771dc2eed615bd952e7a71a553ae02000d5b(@alchemy.run/convex@https://pkg.alchemy.run/@alchemy.run/convex/-/83eef413c60e1680d92d5cc9b7d61fd68167839d3050f3472fa4eb1d535b7db3.tgz(alchemy@https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(convex@1.52.0(react@19.3.0))(effect@4.2.0))(@distilled.cloud/convex@https://pkg.distilled.cloud/@distilled.cloud/convex/-/eed7b6a44ed137d13b8ec81eb2e17f3843506e7fe4d44826fa6acaaf011f3ba4.tgz(effect@4.2.0))(alchemy@https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(convex@1.52.0(react@19.3.0))(effect@4.2.0)'
-  : dependencies:
+  '@samebase/convex-hosting@https://pkg.pr.new/@samebase/convex-hosting@01ac381e6445899f512fc433de707d2f0b4ccc32(59da60568d9bf3b3ad2443ec7f309926)':
+    dependencies:
       convex: 1.52.0(react@19.3.0)
       ignore: 7.0.12
       mime: 4.1.1
       zod: 4.6.7
     optionalDependencies:
-      '@alchemy.run/convex': https://pkg.alchemy.run/@alchemy.run/convex/-/83eef413c60e1680d92d5cc9b7d61fd68167839d3050f3472fa4eb1d535b7db3.tgz(alchemy@https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(convex@1.52.0(react@19.3.0))(effect@4.2.0)
+      '@alchemy.run/convex': https://pkg.alchemy.run/@alchemy.run/convex/-/2d3fde26500f94982b3cbf6cc59ab88ecf9f6e3e37693290afd2650af568a6ca.tgz(alchemy@https://pkg.alchemy.run/alchemy/-/fa2d08732b37095b534ff79cb5cd3cc4acc895bfc260af806dcc7625762e78d5.tgz(patch_hash=0bfc5c84874bdf926a8a359202ef5822a10e4845b704820d0eead6685f53e066)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0))(convex@1.52.0(react@19.3.0))(effect@4.2.0)
       '@distilled.cloud/convex': https://pkg.distilled.cloud/@distilled.cloud/convex/-/eed7b6a44ed137d13b8ec81eb2e17f3843506e7fe4d44826fa6acaaf011f3ba4.tgz(effect@4.2.0)
-      alchemy: https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0)
+      alchemy: https://pkg.alchemy.run/alchemy/-/fa2d08732b37095b534ff79cb5cd3cc4acc895bfc260af806dcc7625762e78d5.tgz(patch_hash=0bfc5c84874bdf926a8a359202ef5822a10e4845b704820d0eead6685f53e066)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0)
       effect: 4.2.0
 
   '@simplewebauthn/browser@14.2.0': {}
@@ -5620,10 +5623,10 @@ snapshots:
       json-schema-traverse: 0.4.1
       uri-js: 4.4.1
 
-  alchemy@https://pkg.alchemy.run/alchemy/-/f164c812dff04175831b363e8ca51efea95882858f29814d56d18fde8f2d90e7.tgz(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0):
+  alchemy@https://pkg.alchemy.run/alchemy/-/fa2d08732b37095b534ff79cb5cd3cc4acc895bfc260af806dcc7625762e78d5.tgz(patch_hash=0bfc5c84874bdf926a8a359202ef5822a10e4845b704820d0eead6685f53e066)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.3.0))(@types/react@19.1.6)(effect@4.2.0)(vite@7.3.8(@types/node@22.15.29)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.8.3))(ws@8.23.0):
     dependencies:
-      '@alchemy.run/node-utils': https://pkg.alchemy.run/@alchemy.run/node-utils/-/c1f678c04c12204a69e0aa7fec8b5eaa2ea560eb03cce7f63bcec4236eddb1cf.tgz(effect@4.2.0)
-      '@alchemy.run/sigil': 0.1.0-alpha.5(@types/react@19.1.6)
+      '@alchemy.run/node-utils': https://pkg.alchemy.run/@alchemy.run/node-utils/-/b07800dca6a45b1f656cc123ee0869f05b831c70226609f230bbc29b7a9bae7f.tgz(effect@4.2.0)
+      '@alchemy.run/sigil': 0.1.0-alpha.6(@types/react@19.1.6)
       capnweb: 0.12.0
       effect: 4.2.0
       fflate: 0.8.3

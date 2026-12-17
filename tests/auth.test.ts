@@ -1,10 +1,11 @@
 import { sessionIdentity } from "@convex-dev/auth/test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { api, components } from "../convex/_generated/api";
 import {
   addVerifiedEmail,
-  createBackend,
+  api,
   type ChessMergeTest,
+  components,
+  createBackend,
 } from "./backend";
 
 const EMAIL = "new-player@example.com";
@@ -21,15 +22,15 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.stubGlobal(
     "fetch",
-    vi.fn((url: string, init: RequestInit) => {
-      expect(url).toBe(
+    vi.fn(async (url: URL, init: RequestInit) => {
+      const request = new Request(url, init);
+      expect(request.url).toBe(
         "https://api.cloudflare.com/client/v4/accounts/test-account-id/email/sending/send",
       );
-      expect(init.headers).toEqual({
-        Authorization: "Bearer test-email-token",
-        "Content-Type": "application/json",
-      });
-      const body = JSON.parse(init.body as string) as (typeof sent)[number] & {
+      expect(request.headers.get("Authorization")).toBe(
+        "Bearer test-email-token",
+      );
+      const body = (await request.json()) as (typeof sent)[number] & {
         from: unknown;
       };
       expect(body.from).toEqual({
@@ -37,19 +38,17 @@ beforeEach(() => {
         name: "ChessMerge",
       });
       sent.push(body);
-      return Promise.resolve(
-        Response.json({
-          success: true,
-          errors: [],
-          messages: [],
-          result: {
-            delivered: [body.to],
-            message_id: "<email-test@chessmerge.com>",
-            permanent_bounces: [],
-            queued: [],
-          },
-        }),
-      );
+      return Response.json({
+        success: true,
+        errors: [],
+        messages: [],
+        result: {
+          delivered: [body.to],
+          message_id: "<email-test@chessmerge.com>",
+          permanent_bounces: [],
+          queued: [],
+        },
+      });
     }),
   );
 });

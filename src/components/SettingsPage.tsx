@@ -4,7 +4,7 @@ import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { Trash2, UserRound } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 
-import { api } from "../../convex/_generated/api";
+import { api } from "../../backend/api.ts";
 import { ACCOUNT_DELETION_CONFIRMATION } from "../../lib/accountDeletion";
 import {
   isValidPublicName,

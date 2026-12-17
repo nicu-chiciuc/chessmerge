@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import type { Id } from "../convex/_generated/dataModel";
 import { resolveChallengeView } from "../src/components/challenge-view";
+import { type Id } from "./backend";
 
 const NOW = 1_000;
 const GAME_ID = "game-1" as Id<"games">;

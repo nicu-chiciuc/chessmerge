@@ -31,7 +31,6 @@ export default defineConfig({
       exclude: [
         "node_modules/",
         "dist/",
-        "convex/_generated/",
         "**/*.d.ts",
         "**/*.config.*",
         "**/coverage/**",

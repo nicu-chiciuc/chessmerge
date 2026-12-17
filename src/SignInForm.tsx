@@ -5,7 +5,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useMutation } from "convex/react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { api } from "../convex/_generated/api";
+import { api } from "../backend/api.ts";
 import {
   isValidPublicName,
   PUBLIC_NAME_HTML_PATTERN,
@@ -522,7 +522,7 @@ function descriptionForStep(
     : "Create an account, then verify your email.";
 }
 
-/** The message for an error code of Convex Auth or convex/authFlows.ts. */
+/** The message for an error code of Convex Auth or backend/authFlows.ts. */
 function errorMessage(error: string): string {
   switch (error) {
     case "USER_NOT_FOUND":

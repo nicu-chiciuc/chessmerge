@@ -72,14 +72,19 @@ src/
 ### Backend (Convex)
 
 ```
-convex/
+backend/                   # Effect code, declared with @alchemy.run/convex
+├── functions.ts           # Every function of the backend
+├── api.ts                 # The typed `api` for the browser
+├── tables.ts              # Database schema
+├── components.ts          # Convex Auth and hosting components
+├── games.ts               # Game mutations & queries
 ├── challenges.ts          # Shareable challenge lifecycle
-├── gameLogic.ts           # Game mutations & queries
-├── auth.ts                # Authentication config
+├── accounts.ts            # Names and account deletion
+├── auth.ts                # Convex Auth functions
 ├── authFlows.ts           # Sign-up and password reset with emailed codes
 ├── authEmails.ts          # Emails and codes of those flows
-├── emails.ts              # Email sending
-└── schema.ts              # Database schema
+├── email.ts               # Email sending
+└── http.ts                # The site, served by Convex
 ```
 
 ### Shared Logic
