@@ -51,6 +51,15 @@ export default Alchemy.Stack(
   },
   Effect.gen(function* () {
     const { stage } = yield* Alchemy.Stack;
+    const { dev } = yield* Alchemy.AlchemyContext;
+    if (dev && stage === "prod") {
+      // The push of `alchemy dev` has no site, so it would take chessmerge.com down.
+      return yield* Effect.die(
+        new Error(
+          "`alchemy dev` does not run on the stage prod. Leave the stage out, or run `alchemy deploy --stage prod`.",
+        ),
+      );
+    }
     // The stage `prod` owns the project, which holds the production data of chessmerge.com. It
     // keeps the default removal policy, retain: `alchemy destroy --stage prod` forgets the project,
     // and Convex keeps it. A preview stage reads the project from the state of `prod`.
@@ -84,7 +93,6 @@ export default Alchemy.Stack(
     } satisfies Parameters<typeof Convex.Functions>[1];
     // `alchemy dev` pushes the functions at each save, and Vite serves the
     // site. A deploy also builds the site, uploads it and serves it from Convex.
-    const { dev } = yield* Alchemy.AlchemyContext;
     const backend = dev
       ? yield* Convex.Functions("Backend", app)
       : yield* Convex.Functions("Backend", { ...app, http: Site }).pipe(
