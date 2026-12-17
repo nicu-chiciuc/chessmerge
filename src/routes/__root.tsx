@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
+import { api } from "../../convex/_generated/api";
 import App from "../App";
 import appCss from "../index.css?url";
 
@@ -38,7 +39,10 @@ function RootComponent() {
   // and the hydration render signed out, and both renders agree.
   return (
     <RootDocument>
-      <ConvexAuthProvider client={convexQueryClient.convexClient}>
+      <ConvexAuthProvider
+        client={convexQueryClient.convexClient}
+        api={api.auth}
+      >
         <App />
       </ConvexAuthProvider>
     </RootDocument>

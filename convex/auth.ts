@@ -1,78 +1,48 @@
-import { convexAuth, getAuthUserId } from "@convex-dev/auth/server";
-import { Password } from "@convex-dev/auth/providers/Password";
-import { Anonymous } from "@convex-dev/auth/providers/Anonymous";
-import { query, internalAction, type MutationCtx } from "./_generated/server";
-import { internal } from "./_generated/api";
-import { v, type Value } from "convex/values";
-import { emailVerificationCode, passwordResetCode } from "./authEmails";
-import { sendEmail } from "./email";
-import {
-  createGuestName,
-  getPublicPlayer,
-  usernameKey,
-  validateUsername,
-} from "./publicPlayers";
+import { setupAnonymous } from "@convex-dev/auth/methods/anonymous/server";
+import { setupEmailPassword } from "@convex-dev/auth/methods/email-password/server";
+import { getAuthUserId, setupConvexAuth } from "@convex-dev/auth/server";
+import type { FunctionReference } from "convex/server";
+import { v } from "convex/values";
+
+import { components, internal } from "./_generated/api";
+import { query } from "./_generated/server";
+import { AUTH_EMAIL_LINKS } from "./authEmails";
 import { isDeletedUser } from "./authUser";
+import { getPublicPlayer } from "./publicPlayers";
 
-export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
-  providers: [
-    Password({
-      verify: emailVerificationCode,
-      reset: passwordResetCode,
-      profile(params): Record<string, Value> & { email: string } {
-        const email =
-          typeof params.email === "string" ? params.email.trim() : "";
-        if (!email) throw new Error("Missing email");
+const auth = setupConvexAuth({ component: components.auth });
 
-        if (params.flow === "signUp") {
-          const name = validateUsername(params.username);
-          return { email, name, usernameKey: usernameKey(name) };
-        }
-        return { email };
-      },
-    }),
-    Anonymous({
-      profile: () => {
-        const name = createGuestName();
-        return {
-          isAnonymous: true,
-          name,
-          usernameKey: usernameKey(name),
-        };
-      },
-    }),
-  ],
-  callbacks: {
-    async afterUserCreatedOrUpdated(ctx, { userId, existingUserId }) {
-      const user = await ctx.db.get(userId);
-      if (user && !isDeletedUser(user) && user.usernameKey) {
-        // Convex Auth's generic callback type does not retain application indexes.
-        const db = ctx.db as MutationCtx["db"];
-        const matches = await db
-          .query("users")
-          .withIndex("username", (q) => q.eq("usernameKey", user.usernameKey))
-          .take(2);
-        if (matches.some((match) => match._id !== userId)) {
-          throw new Error("Username already taken");
-        }
-      }
+export const { signOut, refreshSession, isAuthenticated } = auth;
 
-      // Only send email for new users (not updates)
-      if (!existingUserId) {
-        if (user && !isDeletedUser(user) && user.email) {
-          await ctx.scheduler.runAfter(
-            0,
-            internal.auth.sendAccountCreationEmail,
-            {
-              email: user.email,
-              userId: userId,
-            },
-          );
-        }
-      }
-    },
+export const { signInAnonymously } = setupAnonymous(auth, {
+  component: components.authAnonymous,
+}).attachUserCallbacks({ createUser: internal.accounts.createGuest });
+
+// The annotation breaks a type cycle between `internal` and this file.
+const sendAuthEmail: FunctionReference<"mutation", "internal"> =
+  internal.authEmails.sendAuthEmail;
+
+// The browser starts a sign-up and completes both emailed flows through
+// authFlows.ts, which adds the username and the typed codes.
+export const {
+  signInWithEmailPassword,
+  signUpWithEmailPassword,
+  completeSignUpWithEmailPassword,
+  startPasswordRecovery,
+  completePasswordRecovery,
+} = setupEmailPassword(auth, {
+  component: components.authEmail,
+  passwordComponent: components.authPassword,
+  emailSender: {
+    // The only sender kind of Convex Auth 2.1. `sendAuthEmail` takes the
+    // arguments of Resend's `sendEmail` and sends through Cloudflare.
+    kind: "resend",
+    sendEmail: sendAuthEmail,
+    apiKey: "",
+    from: "",
   },
-});
+  urls: AUTH_EMAIL_LINKS,
+}).attachUserCallbacks({ createUser: internal.accounts.createMember });
 
 export const loggedInUser = query({
   args: {},
@@ -94,22 +64,5 @@ export const loggedInUser = query({
       return null;
     }
     return { _id: user._id, ...getPublicPlayer(user) };
-  },
-});
-
-export const sendAccountCreationEmail = internalAction({
-  args: {
-    email: v.string(),
-    userId: v.id("users"),
-  },
-  returns: v.null(),
-  handler: async (_ctx, args) => {
-    await sendEmail({
-      to: "nicuchiciuc@gmail.com",
-      subject: "New account created on ChessMerge",
-      text: `New account created: ${args.email}\nUser ID: ${args.userId}`,
-    });
-
-    return null;
   },
 });

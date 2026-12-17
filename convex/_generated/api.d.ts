@@ -11,6 +11,7 @@
 import type * as accounts from "../accounts.js";
 import type * as auth from "../auth.js";
 import type * as authEmails from "../authEmails.js";
+import type * as authFlows from "../authFlows.js";
 import type * as authUser from "../authUser.js";
 import type * as challenges from "../challenges.js";
 import type * as email from "../email.js";
@@ -30,6 +31,7 @@ declare const fullApi: ApiFromModules<{
   accounts: typeof accounts;
   auth: typeof auth;
   authEmails: typeof authEmails;
+  authFlows: typeof authFlows;
   authUser: typeof authUser;
   challenges: typeof challenges;
   email: typeof email;
@@ -67,5 +69,9 @@ export declare const internal: FilterApi<
 >;
 
 export declare const components: {
+  auth: import("@convex-dev/auth/_generated/component.js").ComponentApi<"auth">;
+  authAnonymous: import("@convex-dev/auth/components/anonymous/_generated/component.js").ComponentApi<"authAnonymous">;
+  authEmail: import("@convex-dev/auth/components/email/_generated/component.js").ComponentApi<"authEmail">;
+  authPassword: import("@convex-dev/auth/components/password/_generated/component.js").ComponentApi<"authPassword">;
   hosting: import("@samebase/convex-hosting/_generated/component.js").ComponentApi<"hosting">;
 };

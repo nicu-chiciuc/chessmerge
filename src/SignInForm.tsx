@@ -2,8 +2,10 @@
 
 import { useAuthActions } from "@convex-dev/auth/react";
 import { useNavigate } from "@tanstack/react-router";
+import { useMutation } from "convex/react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
+import { api } from "../convex/_generated/api";
 import {
   isValidPublicName,
   PUBLIC_NAME_HTML_PATTERN,
@@ -29,16 +31,31 @@ type AuthStep =
   | "requestReset"
   | "resetPassword";
 
+/** What the emailed code completes. Convex Auth asks for the same browser. */
+type PendingEmail = { email: string; browserSecret: string; username: string };
+
+// Accounts from before Convex Auth 2 can have a password of 8 characters.
 const PASSWORD_MIN_LENGTH = 8;
+const NEW_PASSWORD_MIN_LENGTH = 10;
+const NEW_PASSWORD_HINT = `At least ${NEW_PASSWORD_MIN_LENGTH} characters`;
 const USERNAME_REQUIREMENTS =
   "Username must be 4 to 24 characters and use only letters, numbers, underscores, or hyphens.";
 
 export function SignInForm() {
-  const { signIn } = useAuthActions();
+  const { setSession } = useAuthActions();
+  const signIn = useMutation(api.auth.signInWithEmailPassword);
+  const startSignUp = useMutation(api.authFlows.startSignUp);
+  const completeSignUp = useMutation(api.authFlows.completeSignUp);
+  const startReset = useMutation(api.auth.startPasswordRecovery);
+  const completeReset = useMutation(api.authFlows.completePasswordReset);
   const navigate = useNavigate();
   const [flow, setFlow] = useState<CredentialsFlow>("signIn");
   const [step, setStep] = useState<AuthStep>("credentials");
-  const [pendingEmail, setPendingEmail] = useState("");
+  const [pending, setPending] = useState<PendingEmail>({
+    email: "",
+    browserSecret: "",
+    username: "",
+  });
   const [submitting, setSubmitting] = useState(false);
 
   const showStep = (nextStep: AuthStep) => {
@@ -73,22 +90,33 @@ export function SignInForm() {
       return;
     }
 
-    formData.set("email", email);
-    if (flow === "signUp") formData.set("username", username);
-    formData.set("flow", flow);
-    formData.delete("confirmPassword");
-
     try {
-      const result = await signIn("password", formData);
-      if (result.signingIn) {
-        void navigate({ to: "/" });
+      if (flow === "signUp") {
+        const result = await startSignUp({ email, password, username });
+        if (result.status === "error") {
+          toast.error(errorMessage(result.error));
+          setSubmitting(false);
+          return;
+        }
+        setPending({ email, browserSecret: result.browserSecret, username });
+        showStep("verifyEmail");
         return;
       }
 
-      setPendingEmail(email);
-      showStep("verifyEmail");
-    } catch (error) {
-      toast.error(credentialsErrorMessage(error, flow));
+      const result = await signIn({ email, password });
+      if (result.status === "error") {
+        toast.error(errorMessage(result.userError.error));
+        setSubmitting(false);
+        return;
+      }
+      await setSession(result.tokens);
+      void navigate({ to: "/" });
+    } catch {
+      toast.error(
+        flow === "signIn"
+          ? "Could not sign in. Try again."
+          : "Could not create the account. Try again.",
+      );
       setSubmitting(false);
     }
   };
@@ -97,19 +125,20 @@ export function SignInForm() {
     event.preventDefault();
     setSubmitting(true);
 
-    const formData = new FormData(event.currentTarget);
-    formData.set("email", pendingEmail);
-    formData.set("flow", "email-verification");
+    const code = formValue(new FormData(event.currentTarget), "code");
 
     try {
-      const result = await signIn("password", formData);
-      if (!result.signingIn) {
-        throw new Error("Email verification did not complete");
+      const result = await completeSignUp({ ...pending, code });
+      if (result.status === "error") {
+        toast.error(errorMessage(result.error));
+        setSubmitting(false);
+        return;
       }
+      await setSession(result.tokens);
       toast.success("Email verified. You are signed in.");
       void navigate({ to: "/" });
     } catch {
-      toast.error("That code is invalid or expired. Request a new one.");
+      toast.error("Could not verify the email. Try again.");
       setSubmitting(false);
     }
   };
@@ -118,19 +147,19 @@ export function SignInForm() {
     event.preventDefault();
     setSubmitting(true);
 
-    const formData = new FormData(event.currentTarget);
-    const email = formValue(formData, "email").trim();
-    formData.set("email", email);
-    formData.set("flow", "reset");
+    const email = formValue(new FormData(event.currentTarget), "email").trim();
 
     try {
-      await signIn("password", formData);
-      setPendingEmail(email);
+      const result = await startReset({ email });
+      if (!result.success) {
+        toast.error(errorMessage(result.userError.error));
+        setSubmitting(false);
+        return;
+      }
+      setPending({ email, browserSecret: result.browserSecret, username: "" });
       showStep("resetPassword");
     } catch {
-      toast.error(
-        "Could not send a reset code. Check the email and try again.",
-      );
+      toast.error("Could not send a reset code. Try again.");
       setSubmitting(false);
     }
   };
@@ -141,29 +170,30 @@ export function SignInForm() {
 
     const formData = new FormData(event.currentTarget);
     const newPassword = formValue(formData, "newPassword");
-    const confirmPassword = formValue(formData, "confirmPassword");
 
-    if (newPassword !== confirmPassword) {
+    if (newPassword !== formValue(formData, "confirmPassword")) {
       toast.error("Passwords do not match.");
       setSubmitting(false);
       return;
     }
 
-    formData.set("email", pendingEmail);
-    formData.set("flow", "reset-verification");
-    formData.delete("confirmPassword");
-
     try {
-      const result = await signIn("password", formData);
-      if (!result.signingIn) {
-        throw new Error("Password reset did not complete");
+      const result = await completeReset({
+        email: pending.email,
+        browserSecret: pending.browserSecret,
+        code: formValue(formData, "code"),
+        newPassword,
+      });
+      if (result.status === "error") {
+        toast.error(errorMessage(result.error));
+        setSubmitting(false);
+        return;
       }
+      await setSession(result.tokens);
       toast.success("Password updated. You are signed in.");
       void navigate({ to: "/" });
     } catch {
-      toast.error(
-        "That code is invalid or expired, or the new password is too short.",
-      );
+      toast.error("Could not update the password. Try again.");
       setSubmitting(false);
     }
   };
@@ -176,7 +206,7 @@ export function SignInForm() {
             {titleForStep(step, flow)}
           </CardTitle>
           <CardDescription className="text-center">
-            {descriptionForStep(step, flow, pendingEmail)}
+            {descriptionForStep(step, flow, pending.email)}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -244,11 +274,19 @@ export function SignInForm() {
                     id="password"
                     type="password"
                     name="password"
-                    placeholder="At least 8 characters"
+                    placeholder={
+                      flow === "signIn"
+                        ? "At least 8 characters"
+                        : NEW_PASSWORD_HINT
+                    }
                     autoComplete={
                       flow === "signIn" ? "current-password" : "new-password"
                     }
-                    minLength={PASSWORD_MIN_LENGTH}
+                    minLength={
+                      flow === "signIn"
+                        ? PASSWORD_MIN_LENGTH
+                        : NEW_PASSWORD_MIN_LENGTH
+                    }
                     required
                     className="w-full"
                   />
@@ -262,7 +300,7 @@ export function SignInForm() {
                       name="confirmPassword"
                       placeholder="Enter the password again"
                       autoComplete="new-password"
-                      minLength={PASSWORD_MIN_LENGTH}
+                      minLength={NEW_PASSWORD_MIN_LENGTH}
                       required
                       className="w-full"
                     />
@@ -416,8 +454,8 @@ export function SignInForm() {
                   name="newPassword"
                   type="password"
                   autoComplete="new-password"
-                  minLength={PASSWORD_MIN_LENGTH}
-                  placeholder="At least 8 characters"
+                  minLength={NEW_PASSWORD_MIN_LENGTH}
+                  placeholder={NEW_PASSWORD_HINT}
                   required
                 />
               </div>
@@ -428,7 +466,7 @@ export function SignInForm() {
                   name="confirmPassword"
                   type="password"
                   autoComplete="new-password"
-                  minLength={PASSWORD_MIN_LENGTH}
+                  minLength={NEW_PASSWORD_MIN_LENGTH}
                   placeholder="Enter the password again"
                   required
                 />
@@ -484,30 +522,36 @@ function descriptionForStep(
     : "Create an account, then verify your email.";
 }
 
-function credentialsErrorMessage(
-  error: unknown,
-  flow: CredentialsFlow,
-): string {
-  const message = error instanceof Error ? error.message : "";
-
-  if (flow === "signUp" && /invalid password/i.test(message)) {
-    return "Password must be at least 8 characters.";
+/** The message for an error code of Convex Auth or convex/authFlows.ts. */
+function errorMessage(error: string): string {
+  switch (error) {
+    case "USER_NOT_FOUND":
+    case "EMAIL_NOT_FOUND":
+      return "No verified account uses that email. Create an account first.";
+    case "INVALID_CREDENTIALS":
+      return "Email or password is incorrect.";
+    case "EMAIL_TAKEN":
+      return "An account already uses that email. Sign in or reset the password.";
+    case "USERNAME_TAKEN":
+      return "That username is already taken.";
+    case "INVALID_EMAIL":
+      return "Enter a valid email address.";
+    case "INCORRECT_CODE":
+    case "INVALID_CHALLENGE":
+      return "That code is invalid or expired. Request a new one.";
+    case "PASSWORD_TOO_SHORT":
+      return "That password is too short.";
+    case "PASSWORD_TOO_LONG":
+      return "That password is too long.";
+    case "PASSWORD_HAS_SURROUNDING_WHITESPACE":
+      return "A password cannot start or end with a space.";
+    case "PASSWORD_TOO_COMMON":
+      return "That password is too common. Choose another one.";
+    case "RATE_LIMITED":
+      return "Too many attempts. Wait a few minutes and try again.";
+    default:
+      return "Something went wrong. Try again.";
   }
-  if (flow === "signUp" && /invalid username/i.test(message)) {
-    return USERNAME_REQUIREMENTS;
-  }
-  if (flow === "signUp" && /username already taken/i.test(message)) {
-    return "That username is already taken.";
-  }
-  if (
-    flow === "signIn" &&
-    /(invalid credentials|invalidsecret)/i.test(message)
-  ) {
-    return "Email or password is incorrect.";
-  }
-  return flow === "signIn"
-    ? "Could not sign in. Check your details and try again."
-    : "Could not create the account. Try signing in if it already exists.";
 }
 
 function formValue(formData: FormData, name: string) {

@@ -1,4 +1,4 @@
-import { useAuthActions } from "@convex-dev/auth/react";
+import { useSignInAnonymously } from "@convex-dev/auth/methods/anonymous/react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useConvexAuth, useMutation } from "convex/react";
@@ -33,7 +33,7 @@ export function ChallengePage({
   const joinChallenge = useMutation(api.challenges.joinChallenge);
   const cancelChallenge = useMutation(api.challenges.cancelChallenge);
   const { isAuthenticated, isLoading } = useConvexAuth();
-  const { signIn } = useAuthActions();
+  const { signIn } = useSignInAnonymously(api.auth);
   const [now, setNow] = useState(initialNow);
   const [joinState, setJoinState] = useState<JoinState>({ kind: "idle" });
   const [cancelState, setCancelState] = useState<CancelState>({ kind: "idle" });
@@ -125,7 +125,7 @@ export function ChallengePage({
     if (!isAuthenticated) {
       if (signInStarted.current) return;
       signInStarted.current = true;
-      void signIn("anonymous").catch((error: unknown) => {
+      void signIn().catch((error: unknown) => {
         console.error("Anonymous sign-in failed", error);
         setJoinState({
           kind: "failed",

@@ -115,24 +115,15 @@ ChessMerge uses Convex Auth with email/password accounts. A new account does
 not receive a session until the user enters the 8-digit code sent through
 Cloudflare Email Sending. The same setup handles password reset codes.
 
-If the automatic first-run setup did not complete, generate the required
-`SITE_URL`, `JWT_PRIVATE_KEY`, and `JWKS` values with:
+Convex Auth 2 completes both flows only with an emailed link, so
+`convex/authEmails.ts` and `convex/authFlows.ts` trade the typed code for the
+code of that link. It also does not export guest sign-in yet;
+`patches/@convex-dev__auth@2.1.0.patch` exports it. Remove each once a release
+covers it ([codes](https://github.com/convex/convex-auth/pull/980)). Until then
+`package.json` pins the exact version.
 
-```bash
-npx @convex-dev/auth --skip-git-check --web-server-url http://localhost:5173
-```
-
-The Convex project also keeps these three values as **Development** and
-**Preview** default environment variables. Convex copies project defaults into
-new deployments; it does not update deployments that already exist. Development
-uses `http://localhost:5173` for `SITE_URL`, while previews use
-`https://chessmerge.com` as the stable redirect fallback. A new preview gets its
-keys and `SITE_URL` from these defaults. Production gets them once from the
-setup command with `--prod`, described below.
-
-Manage the defaults in Convex Project Settings or with
-`pnpm exec convex env default --help`. Keep `JWT_PRIVATE_KEY` and `JWKS` from the
-same generated key pair.
+Convex signs the session tokens, so Convex Auth needs no keys and no
+environment variables.
 
 Onboard `chessmerge.com` in Cloudflare Email Sending, then set the Cloudflare
 account ID and an account-owned token with **Email Sending > Edit** on every
@@ -143,8 +134,7 @@ pnpm exec convex env set CLOUDFLARE_EMAIL_ACCOUNT_ID <account-id>
 pnpm exec convex env set CLOUDFLARE_EMAIL_API_TOKEN <email-token>
 ```
 
-For production, run the auth setup command with `--prod` and the production web
-URL, then set both email values again with `pnpm exec convex env set --prod`.
+For production, set both email values again with `pnpm exec convex env set --prod`.
 Convex environment variables do not carry from development to production. All
 application email uses `ChessMerge <notifications@chessmerge.com>`. See
 [EMAIL_SETUP.md](./EMAIL_SETUP.md) for domain, token, and test instructions.
