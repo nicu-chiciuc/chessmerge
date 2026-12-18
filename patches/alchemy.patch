@@ -1,0 +1,35 @@
+diff --git a/lib/Auth/StoredAuthProvider.d.ts b/lib/Auth/StoredAuthProvider.d.ts
+index 2276d08eb38a59bfa61c84e0d50c4810b5678494..bdaf447fd3315021e0b94ce17d4acce2e159eff4 100644
+--- a/lib/Auth/StoredAuthProvider.d.ts
++++ b/lib/Auth/StoredAuthProvider.d.ts
+@@ -81,4 +81,6 @@ export declare const makeStoredAuthProvider: <Resolved>(config: StoredAuthProvid
+     layer: import("effect/Layer").Layer<never, never, import("./Registry.ts").AuthProviders | import("effect/FileSystem").FileSystem | import("effect/Path").Path | import("effect/crypto/SecureRandom").SecureRandom>;
+     storedSchema: Schema.Codec<StoredValues, StoredValues, never, never>;
+ };
++/** Imported by the packages of 2.0.0-beta.88. Renamed to reveal in Alchemy #4534. */
++export { reveal as storedValueText } from "../Util/Redaction.js";
+ //# sourceMappingURL=StoredAuthProvider.d.ts.map
+\ No newline at end of file
+diff --git a/lib/Auth/StoredAuthProvider.js b/lib/Auth/StoredAuthProvider.js
+index 714ecfaf5cfdbcbb0d7b7c811e4e3197f0d59dcc..d0cb54db03b8ea9e4e309466b06560f0c66a6a01 100644
+--- a/lib/Auth/StoredAuthProvider.js
++++ b/lib/Auth/StoredAuthProvider.js
+@@ -161,4 +161,6 @@ export const makeStoredAuthProvider = (config) => {
+     }));
+     return { layer, storedSchema };
+ };
++/** Imported by the packages of 2.0.0-beta.88. Renamed to reveal in Alchemy #4534. */
++export { reveal as storedValueText } from "../Util/Redaction.js";
+ //# sourceMappingURL=StoredAuthProvider.js.map
+\ No newline at end of file
+diff --git a/src/Auth/StoredAuthProvider.ts b/src/Auth/StoredAuthProvider.ts
+index ce1e6f122d28f6e7d5576cd9e640004b2f819e28..f133acc42b5495f95e18b149bfe90ea6b98954f4 100644
+--- a/src/Auth/StoredAuthProvider.ts
++++ b/src/Auth/StoredAuthProvider.ts
+@@ -260,3 +260,6 @@ export const makeStoredAuthProvider = <Resolved>(config: StoredAuthProviderConfi
+ 
+   return { layer, storedSchema };
+ };
++
++/** Imported by the packages of 2.0.0-beta.88. Renamed to reveal in Alchemy #4534. */
++export { reveal as storedValueText } from "../Util/Redaction.ts";

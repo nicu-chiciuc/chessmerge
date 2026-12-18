@@ -30,3 +30,7 @@ test-results/
 *.njsproj
 *.sln
 *.sw?
+
+# Written by each deploy. Alchemy hashes the files that git does not ignore.
+/.convex-hosting/
+.alchemy

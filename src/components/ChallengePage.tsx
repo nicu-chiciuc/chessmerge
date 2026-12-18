@@ -4,8 +4,8 @@ import { useNavigate } from "@tanstack/react-router";
 import { useConvexAuth, useMutation } from "convex/react";
 import { useEffect, useRef, useState } from "react";
 
-import { api } from "../../convex/_generated/api";
-import type { Id } from "../../convex/_generated/dataModel";
+import { api } from "../../backend/api.ts";
+import type { Id } from "../../backend/api.ts";
 import { Button } from "@/components/ui/button";
 import { ChallengeBoardPreview } from "./ChallengeBoardPreview";
 import { challengeQuery } from "./ChallengePage.queries";
@@ -71,12 +71,14 @@ export function ChallengePage({
       ? (challengeId as Id<"challenges">)
       : null;
 
+  const waitingUntil =
+    challenge?.status === "waiting" ? challenge.expiresAt : null;
   useEffect(() => {
-    if (challenge?.status !== "waiting") return;
+    if (waitingUntil === null) return;
 
     const currentTime = Date.now();
     setNow(currentTime);
-    const remaining = challenge.expiresAt - currentTime;
+    const remaining = waitingUntil - currentTime;
     if (remaining <= 0) return;
 
     const timeout = window.setTimeout(
@@ -84,7 +86,7 @@ export function ChallengePage({
       Math.min(remaining + 1, 2_147_483_647),
     );
     return () => window.clearTimeout(timeout);
-  }, [challenge?.expiresAt, challenge?.status]);
+  }, [waitingUntil]);
 
   useEffect(() => {
     if (!gameId) return;

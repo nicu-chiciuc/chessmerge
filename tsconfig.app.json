@@ -28,5 +28,5 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src", "lib", "tests"]
+  "include": ["src", "lib", "tests", "backend"]
 }

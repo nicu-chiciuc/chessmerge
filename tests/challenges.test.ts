@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { api } from "../convex/_generated/api";
 import { createInitialGameState } from "../lib/chessmerge";
-import { about, createBackend, signInAs, type ChessMergeTest } from "./backend";
+import {
+  about,
+  api,
+  type ChessMergeTest,
+  createBackend,
+  signInAs,
+} from "./backend";
 
 const START_TIME = new Date("2026-08-23T00:00:00.000Z");
 const CHALLENGE_EXPIRY_MS = 24 * 60 * 60 * 1_000;

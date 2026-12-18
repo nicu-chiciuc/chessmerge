@@ -6,16 +6,12 @@
   "scripts": {
     "dev": "npm-run-all --parallel dev:frontend dev:backend",
     "dev:frontend": "vite --open",
-    "dev:backend": "convex dev",
-    "predev": "convex dev --until-success",
+    "dev:backend": "alchemy dev",
     "build:app": "tsc -b && vite build",
-    "deploy": "convex-hosting deploy --build \"pnpm run build:app\" --dist dist/client --html-handling drop-trailing-slash",
-    "deploy:dev": "convex-hosting deploy --dev --build \"pnpm run build:app\" --dist dist/client --html-handling drop-trailing-slash",
     "lint": "tsc && eslint .  --ext ts,tsx --report-unused-disable-directives",
     "lint:strict": "tsc && eslint .  --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "type-check": "tsc -b",
     "type-check:watch": "tsc -b --watch",
-    "type-check:convex": "tsc --project convex/tsconfig.json --noEmit",
     "test": "vitest",
     "test:ui": "vitest --ui",
     "test:run": "vitest run",
@@ -33,7 +29,7 @@
     "@radix-ui/react-separator": "^1.1.7",
     "@radix-ui/react-slot": "^1.2.3",
     "@robolex/sure": "^0.12.0",
-    "@samebase/convex-hosting": "0.15.0",
+    "@samebase/convex-hosting": "https://pkg.pr.new/@samebase/convex-hosting@328e1f8d8c6dfa18e19a328e260359470d042cd8",
     "@samebase/convex-hosting-tanstack-start": "0.11.0",
     "@tanstack/react-query": "5.103.1",
     "@tanstack/react-router": "1.170.41",
@@ -52,11 +48,12 @@
   },
   "devDependencies": {
     "@alchemy.run/cloudflare": "2.0.0-beta.88",
+    "@alchemy.run/convex": "https://pkg.alchemy.run/@alchemy.run/convex/pr:4244:d423787",
     "@alchemy.run/github": "2.0.0-beta.88",
+    "@distilled.cloud/convex": "https://pkg.distilled.cloud/@distilled.cloud/convex/pr:2803:43e9c66",
     "@effect/platform-node": "4.2.0",
     "@eslint/js": "^9.21.0",
     "@playwright/test": "^1.58.1",
-    "@samebase/alchemy-convex": "0.52.0",
     "@samebase/alchemy-kit": "0.12.0",
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^22.13.10",
@@ -65,7 +62,7 @@
     "@vitejs/plugin-react": "^5.2.0",
     "@vitest/coverage-v8": "4.1.12",
     "@vitest/ui": "4.1.12",
-    "alchemy": "2.0.0-beta.88",
+    "alchemy": "https://pkg.alchemy.run/alchemy/pr:4244:d423787",
     "convex-test": "0.0.76",
     "dotenv": "^16.4.7",
     "effect": "4.2.0",
@@ -88,6 +85,10 @@
   "packageManager": "pnpm@10.11.1",
   "pnpm": {
     "overrides": {
+      "@alchemy.run/convex>@distilled.cloud/convex": "$@distilled.cloud/convex",
+      "@alchemy.run/convex>@distilled.cloud/core": "1.0.0-rc.23",
+      "@alchemy.run/convex>alchemy": "2.0.0-beta.88",
+      "@distilled.cloud/convex>@distilled.cloud/core": "1.0.0-rc.23",
       "@hono/node-server": "1.19.17",
       "@humanfs/node": "0.16.8",
       "browserslist": "4.29.3",
@@ -110,7 +111,8 @@
       "zod": "4.6.7"
     },
     "patchedDependencies": {
-      "@convex-dev/auth@2.1.0": "patches/@convex-dev__auth@2.1.0.patch"
+      "@convex-dev/auth@2.1.0": "patches/@convex-dev__auth@2.1.0.patch",
+      "alchemy": "patches/alchemy.patch"
     }
   }
 }

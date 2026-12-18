@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { api } from "../convex/_generated/api";
 import { createInitialGameState } from "../lib/chessmerge";
-import { createBackend, signInAs } from "./backend";
+import { api, createBackend, signInAs } from "./backend";
 
 describe("public account name", () => {
   it("renames a guest without rewriting games and allows recasing", async () => {

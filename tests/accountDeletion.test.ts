@@ -1,15 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { api, components } from "../convex/_generated/api";
-import type { Id } from "../convex/_generated/dataModel";
 import { ACCOUNT_DELETION_CONFIRMATION } from "../lib/accountDeletion";
 import { createInitialGameState } from "../lib/chessmerge";
 import {
   about,
   addVerifiedEmail,
-  createBackend,
-  signInAs,
+  api,
   type ChessMergeTest,
+  components,
+  createBackend,
+  type Id,
+  signInAs,
 } from "./backend";
 
 const START_TIME = new Date("2026-08-24T12:00:00.000Z");

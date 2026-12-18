@@ -2,7 +2,7 @@ import type { GameState } from "lib/chessmerge";
 import { useHydrated } from "@tanstack/react-router";
 import type { FunctionReturnType } from "convex/server";
 import { useRef, useState } from "react";
-import { api } from "../../convex/_generated/api";
+import { api } from "../../backend/api.ts";
 import { Button } from "@/components/ui/button";
 
 type GameView = NonNullable<FunctionReturnType<typeof api.gameLogic.getGame>>;

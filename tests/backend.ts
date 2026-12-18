@@ -2,23 +2,41 @@ import { registerAnonymous } from "@convex-dev/auth/components/anonymous/test";
 import { registerEmail } from "@convex-dev/auth/components/email/test";
 import { registerPassword } from "@convex-dev/auth/components/password/test";
 import { registerCore, sessionIdentity } from "@convex-dev/auth/test";
-import { convexTest, type TestConvexForDataModel } from "convex-test";
-import type { GenericMutationCtx, GenericDataModel } from "convex/server";
+import * as Convex from "@alchemy.run/convex/Server";
+import { defineTestApp, type TestConvexForDataModel } from "convex-test";
+import type {
+  DataModelFromSchemaDefinition,
+  GenericMutationCtx,
+  GenericDataModel,
+} from "convex/server";
 import { expect } from "vitest";
 
-import { components } from "../convex/_generated/api";
-import type { DataModel, Id } from "../convex/_generated/dataModel";
-import schema from "../convex/schema";
+import type { Id } from "../backend/api.ts";
+import { Auth, AuthEmail, AuthPassword } from "../backend/components.ts";
+import { functions } from "../backend/functions.ts";
+import { schema } from "../backend/tables.ts";
 
-export type ChessMergeTest = TestConvexForDataModel<DataModel>;
+export type { Id };
+export type ChessMergeTest = TestConvexForDataModel<
+  DataModelFromSchemaDefinition<typeof schema>
+>;
 
-const modules = import.meta.glob("../convex/**/*.*s");
+/** The functions of the backend, as `convex-test` loads them. */
+const app = defineTestApp({ schema }).defineModules(Convex.modules(functions));
+export const { api, internal } = app;
 
-/** A test backend with the Convex Auth components of convex.config.ts. */
+/** The functions of the Convex Auth components that the tests call. */
+export const components = {
+  auth: Auth.api,
+  authEmail: AuthEmail.api,
+  authPassword: AuthPassword.api,
+};
+
+/** A test backend with the Convex Auth components of the app. */
 export function createBackend(): ChessMergeTest {
   // Convex Auth checks the issuer of its tokens against this address.
   process.env.CONVEX_CLOUD_URL = "https://chessmerge-test.convex.cloud";
-  const t = convexTest(schema, modules);
+  const t = app.createTest();
   registerCore(t);
   registerAnonymous(t);
   registerEmail(t);

@@ -1,14 +1,10 @@
-import { convexTest } from "convex-test";
 import { describe, expect, it } from "vitest";
-import { api, internal } from "../convex/_generated/api";
 import {
   getSubscriptionStatus,
   subscribe,
   unsubscribe,
-} from "../convex/emailSubscriptions";
-import schema from "../convex/schema";
-
-const modules = import.meta.glob("../convex/**/*.*s");
+} from "../backend/emailSubscriptions.ts";
+import { api, createBackend, internal } from "./backend";
 
 describe("paused newsletter", () => {
   it("keeps signup and status internal while unsubscribe stays public", () => {
@@ -18,7 +14,7 @@ describe("paused newsletter", () => {
   });
 
   it("preserves existing subscribers and accepts their unsubscribe tokens", async () => {
-    const t = convexTest(schema, modules);
+    const t = createBackend();
     const [subscriberId, otherSubscriberId] = await t.run(async (ctx) => {
       const subscriberId = await ctx.db.insert("emailSubscribers", {
         email: "subscriber@example.com",

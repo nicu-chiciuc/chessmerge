@@ -3,7 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useConvexAuth, useMutation } from "convex/react";
 import { useEffect, useRef, useState } from "react";
 
-import { api } from "../../convex/_generated/api";
+import { api } from "../../backend/api.ts";
 import { Button } from "@/components/ui/button";
 import { ChallengeBoardPreview } from "./ChallengeBoardPreview";
 

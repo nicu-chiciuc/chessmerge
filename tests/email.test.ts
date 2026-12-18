@@ -1,6 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { sendEmail } from "../convex/email";
+import * as ConfigProvider from "effect/ConfigProvider";
+import * as Effect from "effect/Effect";
+
+import { sendEmail as send } from "../backend/email.ts";
+
+/** Reads the variables anew: Effect's default keeps those of its first read. */
+const sendEmail = (email: Parameters<typeof send>[0]) =>
+  send(email).pipe(
+    Effect.provideService(
+      ConfigProvider.ConfigProvider,
+      ConfigProvider.fromEnv(),
+    ),
+    Effect.runPromise,
+  );
 
 const sendArgs = {
   to: "player@example.com",
@@ -29,13 +42,6 @@ function successfulResponse(overrides?: {
   );
 }
 
-function readRequestBody(init: RequestInit | undefined): unknown {
-  if (typeof init?.body !== "string") {
-    throw new Error("Expected a JSON request body");
-  }
-  return JSON.parse(init.body);
-}
-
 beforeEach(() => {
   vi.stubEnv("CLOUDFLARE_EMAIL_ACCOUNT_ID", "account-id");
   vi.stubEnv("CLOUDFLARE_EMAIL_API_TOKEN", "email-token");
@@ -57,18 +63,14 @@ describe("Cloudflare email sending", () => {
     await expect(sendEmail(sendArgs)).resolves.toBeUndefined();
 
     expect(fetch).toHaveBeenCalledTimes(1);
-    const [input, init] = fetch.mock.calls[0];
-    expect(input).toBe(
+    const request = new Request(...fetch.mock.calls[0]);
+    expect(request.method).toBe("POST");
+    expect(request.url).toBe(
       "https://api.cloudflare.com/client/v4/accounts/account-id/email/sending/send",
     );
-    expect(init).toMatchObject({
-      method: "POST",
-      headers: {
-        Authorization: "Bearer email-token",
-        "Content-Type": "application/json",
-      },
-    });
-    expect(readRequestBody(init)).toEqual({
+    expect(request.headers.get("Authorization")).toBe("Bearer email-token");
+    expect(request.headers.get("Content-Type")).toBe("application/json");
+    await expect(request.json()).resolves.toEqual({
       to: "player@example.com",
       from: {
         address: "notifications@chessmerge.com",
