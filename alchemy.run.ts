@@ -46,7 +46,11 @@ if (repository === undefined) {
 export default Alchemy.Stack(
   repository,
   {
-    providers: Layer.mergeAll(GitHub.providers(), Convex.providers()),
+    providers: Layer.mergeAll(
+      GitHub.providers(),
+      Convex.providers(),
+      ConvexHosting.providers(),
+    ),
     state: withRunRecord(withPreviousDeployments(Cloudflare.state())),
   },
   Effect.gen(function* () {
