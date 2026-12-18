@@ -78,13 +78,13 @@ const SendNewsletterEmailLive = Layer.succeed(
 
 export const sendWelcomeEmail = Convex.serve(
   SendWelcomeEmail,
-  SendWelcomeEmailLive,
   here,
+  SendWelcomeEmailLive,
 );
 export const sendNewsletterEmail = Convex.serve(
   SendNewsletterEmail,
-  SendNewsletterEmailLive,
   here,
+  SendNewsletterEmailLive,
 );
 
 export const emailFunctions = [sendWelcomeEmail, sendNewsletterEmail] as const;

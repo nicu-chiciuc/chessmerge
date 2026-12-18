@@ -423,24 +423,24 @@ class CheckTimeout extends Convex.Mutation<CheckTimeout>()(
   },
 ) {}
 
-export const makeMove = Convex.serve(MakeMove, MakeMoveLive, here);
-export const resignGame = Convex.serve(ResignGame, ResignGameLive, here);
+export const makeMove = Convex.serve(MakeMove, here, MakeMoveLive);
+export const resignGame = Convex.serve(ResignGame, here, ResignGameLive);
 export const requestRematch = Convex.serve(
   RequestRematch,
-  RequestRematchLive,
   here,
+  RequestRematchLive,
 );
-export const getGame = Convex.serve(GetGame, GetGameLive, here);
+export const getGame = Convex.serve(GetGame, here, GetGameLive);
 export const listLiveGames = Convex.serve(
   ListLiveGames,
-  ListLiveGamesLive,
   here,
+  ListLiveGamesLive,
 );
-export const listGames = Convex.serve(ListGames, ListGamesLive, here);
+export const listGames = Convex.serve(ListGames, here, ListGamesLive);
 export const checkTimeout = Convex.serve(
   CheckTimeout,
-  Layer.succeed(CheckTimeout, () => Effect.succeed(null)),
   here,
+  Layer.succeed(CheckTimeout, () => Effect.succeed(null)),
 );
 
 export const gameFunctions = [

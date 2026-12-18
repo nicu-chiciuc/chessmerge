@@ -155,17 +155,17 @@ const UnsubscribeLive = Layer.succeed(
   }),
 );
 
-export const subscribe = Convex.serve(Subscribe, SubscribeLive, here);
+export const subscribe = Convex.serve(Subscribe, here, SubscribeLive);
 export const getSubscriptionStatus = Convex.serve(
   GetSubscriptionStatus,
-  GetSubscriptionStatusLive,
   here,
+  GetSubscriptionStatusLive,
 );
-export const unsubscribe = Convex.serve(Unsubscribe, UnsubscribeLive, here);
+export const unsubscribe = Convex.serve(Unsubscribe, here, UnsubscribeLive);
 export const sendWelcomeEmail = Convex.serve(
   SendWelcomeEmail,
-  SendWelcomeEmailLive,
   here,
+  SendWelcomeEmailLive,
 );
 
 export const emailSubscriptionFunctions = [
