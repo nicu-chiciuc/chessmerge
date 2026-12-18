@@ -20,4 +20,4 @@ routeAll({
   }),
 });
 
-export const Site = Convex.http(router, { main: import.meta.url });
+export const Site = Convex.http({ main: import.meta.url }, router);

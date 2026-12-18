@@ -59,49 +59,49 @@ const LoggedInUserLive = Layer.succeed(LoggedInUser, () =>
   ),
 );
 
-export const loggedInUser = Convex.serve(LoggedInUser, LoggedInUserLive, here);
+export const loggedInUser = Convex.serve(LoggedInUser, here, LoggedInUserLive);
 
 // The functions of Convex Auth, as they are.
-export const signOut = Convex.serve("auth:signOut", auth.signOut, here);
+export const signOut = Convex.serve("auth:signOut", here, auth.signOut);
 export const refreshSession = Convex.serve(
   "auth:refreshSession",
-  auth.refreshSession,
   here,
+  auth.refreshSession,
 );
 export const isAuthenticated = Convex.serve(
   "auth:isAuthenticated",
-  auth.isAuthenticated,
   here,
+  auth.isAuthenticated,
 );
 export const signInAsGuest = Convex.serve(
   "auth:signInAnonymously",
-  signInAnonymously,
   here,
+  signInAnonymously,
 );
 export const signIn = Convex.serve(
   "auth:signInWithEmailPassword",
-  emailPassword.signInWithEmailPassword,
   here,
+  emailPassword.signInWithEmailPassword,
 );
 export const signUp = Convex.serve(
   "auth:signUpWithEmailPassword",
-  emailPassword.signUpWithEmailPassword,
   here,
+  emailPassword.signUpWithEmailPassword,
 );
 export const completeSignUp = Convex.serve(
   "auth:completeSignUpWithEmailPassword",
-  emailPassword.completeSignUpWithEmailPassword,
   here,
+  emailPassword.completeSignUpWithEmailPassword,
 );
 export const startRecovery = Convex.serve(
   "auth:startPasswordRecovery",
-  emailPassword.startPasswordRecovery,
   here,
+  emailPassword.startPasswordRecovery,
 );
 export const completeRecovery = Convex.serve(
   "auth:completePasswordRecovery",
-  emailPassword.completePasswordRecovery,
   here,
+  emailPassword.completePasswordRecovery,
 );
 
 export const authFunctions = [

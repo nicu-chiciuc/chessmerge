@@ -258,24 +258,24 @@ const SendAccountCreationEmailLive = Layer.succeed(
 
 export const sendAuthEmail = Convex.serve(
   SendAuthEmail,
-  SendAuthEmailLive,
   here,
+  SendAuthEmailLive,
 );
 export const deleteExpiredCode = Convex.serve(
   DeleteExpiredCode,
-  DeleteExpiredCodeLive,
   here,
+  DeleteExpiredCodeLive,
 );
-export const deliverCode = Convex.serve(DeliverCode, DeliverCodeLive, here);
+export const deliverCode = Convex.serve(DeliverCode, here, DeliverCodeLive);
 export const deliverNotice = Convex.serve(
   DeliverNotice,
-  DeliverNoticeLive,
   here,
+  DeliverNoticeLive,
 );
 export const sendAccountCreationEmail = Convex.serve(
   SendAccountCreationEmail,
-  SendAccountCreationEmailLive,
   here,
+  SendAccountCreationEmailLive,
 );
 
 export const authEmailFunctions = [

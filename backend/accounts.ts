@@ -200,22 +200,22 @@ const DeleteAccountLive = Layer.succeed(
   }),
 );
 
-export const createGuest = Convex.serve(CreateGuest, CreateGuestLive, here);
+export const createGuest = Convex.serve(CreateGuest, here, CreateGuestLive);
 export const createMember = Convex.serve(
   CreateMember,
-  Layer.succeed(CreateMember, () => Users.insert({})),
   here,
+  Layer.succeed(CreateMember, () => Users.insert({})),
 );
-export const updateName = Convex.serve(UpdateName, UpdateNameLive, here);
+export const updateName = Convex.serve(UpdateName, here, UpdateNameLive);
 export const deleteAccount = Convex.serve(
   DeleteAccount,
-  DeleteAccountLive,
   here,
+  DeleteAccountLive,
 );
 export const cleanupDeletedAccount = Convex.serve(
   CleanupDeletedAccount,
-  CleanupDeletedAccountLive,
   here,
+  CleanupDeletedAccountLive,
 );
 
 export const accountFunctions = [

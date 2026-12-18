@@ -155,16 +155,16 @@ const CompletePasswordResetLive = Layer.succeed(
   }),
 );
 
-export const startSignUp = Convex.serve(StartSignUp, StartSignUpLive, here);
+export const startSignUp = Convex.serve(StartSignUp, here, StartSignUpLive);
 export const completeSignUp = Convex.serve(
   CompleteSignUp,
-  CompleteSignUpLive,
   here,
+  CompleteSignUpLive,
 );
 export const completePasswordReset = Convex.serve(
   CompletePasswordReset,
-  CompletePasswordResetLive,
   here,
+  CompletePasswordResetLive,
 );
 
 export const authFlowFunctions = [

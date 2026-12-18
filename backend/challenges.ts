@@ -180,19 +180,19 @@ const CancelChallengeLive = Layer.succeed(
 
 export const createChallenge = Convex.serve(
   CreateChallenge,
-  CreateChallengeLive,
   here,
+  CreateChallengeLive,
 );
-export const getChallenge = Convex.serve(GetChallenge, GetChallengeLive, here);
+export const getChallenge = Convex.serve(GetChallenge, here, GetChallengeLive);
 export const joinChallenge = Convex.serve(
   JoinChallenge,
-  JoinChallengeLive,
   here,
+  JoinChallengeLive,
 );
 export const cancelChallenge = Convex.serve(
   CancelChallenge,
-  CancelChallengeLive,
   here,
+  CancelChallengeLive,
 );
 
 export const challengeFunctions = [
