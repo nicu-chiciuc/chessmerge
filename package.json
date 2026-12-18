@@ -48,7 +48,7 @@
   },
   "devDependencies": {
     "@alchemy.run/cloudflare": "2.0.0-beta.88",
-    "@alchemy.run/convex": "https://pkg.alchemy.run/@alchemy.run/convex/pr:4244:3b77a85",
+    "@alchemy.run/convex": "https://pkg.alchemy.run/@alchemy.run/convex/pr:4244:8c10242",
     "@alchemy.run/github": "2.0.0-beta.88",
     "@distilled.cloud/convex": "https://pkg.distilled.cloud/@distilled.cloud/convex/pr:2803:43e9c66",
     "@effect/platform-node": "4.2.0",
@@ -62,7 +62,7 @@
     "@vitejs/plugin-react": "^5.2.0",
     "@vitest/coverage-v8": "4.1.12",
     "@vitest/ui": "4.1.12",
-    "alchemy": "https://pkg.alchemy.run/alchemy/pr:4244:3b77a85",
+    "alchemy": "https://pkg.alchemy.run/alchemy/pr:4244:8c10242",
     "convex-test": "0.0.76",
     "dotenv": "^16.4.7",
     "effect": "4.2.0",
