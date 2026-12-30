@@ -72,12 +72,13 @@ that git does not ignore changed, with a deploy key that Alchemy creates for tha
 after it. The state of every stage is in the Cloudflare account's state store
 (`alchemy-state-store`), under the stack name `nicu-chiciuc/chessmerge`.
 
-The stack runs on builds of open pull requests: `alchemy` and `@alchemy.run/convex` from
-[Alchemy 4244](https://github.com/alchemy-run/alchemy/pull/4244), `@distilled.cloud/convex` from
+The stack pins `alchemy` and `@alchemy.run/convex` to a build of
+[Alchemy main at `edbddb6`](https://github.com/alchemy-run/alchemy/commit/edbddb6f3f5dcc3bb53d83099754279e8fed25b4).
+It uses `@distilled.cloud/convex` from
 [Distilled 2803](https://github.com/alchemy-run/distilled/pull/2803), and
 `@samebase/convex-hosting` from
-[Convex Hosting 145](https://github.com/samebase/convex-hosting/pull/145). Move each one to its
-release. `@alchemy.run/cloudflare` stays on the release, because a newer build upgrades the state
+[Convex Hosting 145](https://github.com/samebase/convex-hosting/pull/145). Preview builds expire. Switch to npm
+when the packages ship. `@alchemy.run/cloudflare` stays on the release, because a newer build upgrades the state
 store, which other repositories share. That release imports one name that Alchemy has since
 renamed, and `patches/alchemy.patch` gives it back. Remove the patch with the next release.
 
